@@ -1,0 +1,31 @@
+# Dependências
+node_modules/
+.pnpm-store/
+
+# SvelteKit & Vite
+.svelte-kit/
+build/
+dist/
+
+# Cloudflare CLI (cf) & Workers local state
+.cloudflare/output/
+.cloudflare/state/
+.cloudflare/types/
+.wrangler/
+
+# Variáveis de ambiente e segredos locais
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Testes e logs
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Python & SO
+__pycache__/
+*.pyc
+.DS_Store

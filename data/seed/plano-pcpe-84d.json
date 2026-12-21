@@ -1,0 +1,2685 @@
+{
+  "source": "Plano_Estudos_Delegado_PCPE_84Dias-v41.xlsx",
+  "plan": {
+    "name": "Plano de Estudos — Delegado de Polícia Civil PE (CESPE/CEBRASPE)",
+    "exam": "Delegado de Polícia Civil — PCPE",
+    "board": "CEBRASPE",
+    "startDate": "2026-12-20",
+    "endDate": "2027-03-13",
+    "totalDays": 84,
+    "timezone": "America/Recife",
+    "pomodoro": {
+      "studyMinutes": 45,
+      "breakMinutes": 15,
+      "netFactor": 0.75
+    },
+    "reviewAccuracyThreshold": 0.75,
+    "accuracyBands": {
+      "good": 0.8,
+      "warning": 0.65
+    },
+    "dailyGrossHours": {
+      "weekday": 7,
+      "saturday_holiday": 12,
+      "sunday": 10
+    },
+    "totals": {
+      "grossHours": 704,
+      "netHours": 528.0
+    }
+  },
+  "studyTypes": [
+    "Teoria",
+    "Lei Seca",
+    "Jurisprudência",
+    "Questões",
+    "Teoria + Questões",
+    "Lei Seca + Questões",
+    "Revisão",
+    "Simulado"
+  ],
+  "cycleKinds": [
+    "Núcleo Duro",
+    "Complementares",
+    "Simulado"
+  ],
+  "notebookReviewStatuses": [
+    "Sim",
+    "Não",
+    "Em revisão"
+  ],
+  "agendaStatuses": [
+    "Concluído",
+    "Parcial",
+    "Em execução",
+    "Pendente (Atrasado)",
+    "Agendado"
+  ],
+  "dayStatuses": [
+    "Pendente",
+    "Parcial",
+    "Concluído"
+  ],
+  "disciplines": [
+    {
+      "slug": "direito-penal",
+      "name": "Direito Penal",
+      "shortName": "Penal",
+      "examQuestions": 15,
+      "group": "nucleo_duro",
+      "hoursPerCycle": 3,
+      "sortOrder": 1
+    },
+    {
+      "slug": "direito-processual-penal",
+      "name": "Direito Processual Penal",
+      "shortName": "Proc. Penal",
+      "examQuestions": 15,
+      "group": "nucleo_duro",
+      "hoursPerCycle": 3,
+      "sortOrder": 2
+    },
+    {
+      "slug": "direito-constitucional",
+      "name": "Direito Constitucional",
+      "shortName": "Constitucional",
+      "examQuestions": 12,
+      "group": "nucleo_duro",
+      "hoursPerCycle": 2.5,
+      "sortOrder": 3
+    },
+    {
+      "slug": "direito-administrativo",
+      "name": "Direito Administrativo",
+      "shortName": "Administrativo",
+      "examQuestions": 12,
+      "group": "nucleo_duro",
+      "hoursPerCycle": 2.5,
+      "sortOrder": 4
+    },
+    {
+      "slug": "legislacao-extravagante",
+      "name": "Leg. Penal e Proc. Penal Extravagante",
+      "shortName": "Leg. Extravagante",
+      "examQuestions": 10,
+      "group": "nucleo_duro",
+      "hoursPerCycle": 2,
+      "sortOrder": 5
+    },
+    {
+      "slug": "direito-civil-empresarial",
+      "name": "Direito Civil e Empresarial",
+      "shortName": "Civil e Emp.",
+      "examQuestions": 6,
+      "group": "complementares",
+      "hoursPerCycle": 1,
+      "sortOrder": 6
+    },
+    {
+      "slug": "legislacao-estadual",
+      "name": "Legislação Estadual",
+      "shortName": "Leg. Estadual",
+      "examQuestions": 5,
+      "group": "complementares",
+      "hoursPerCycle": 1,
+      "sortOrder": 7
+    },
+    {
+      "slug": "medicina-legal",
+      "name": "Medicina Legal",
+      "shortName": "Medicina Legal",
+      "examQuestions": 5,
+      "group": "complementares",
+      "hoursPerCycle": 1,
+      "sortOrder": 8
+    },
+    {
+      "slug": "criminologia",
+      "name": "Criminologia",
+      "shortName": "Criminologia",
+      "examQuestions": 5,
+      "group": "complementares",
+      "hoursPerCycle": 1,
+      "sortOrder": 9
+    },
+    {
+      "slug": "direitos-humanos",
+      "name": "Direitos Humanos",
+      "shortName": "Direitos Humanos",
+      "examQuestions": 5,
+      "group": "complementares",
+      "hoursPerCycle": 1,
+      "sortOrder": 10
+    },
+    {
+      "slug": "direito-tributario",
+      "name": "Direito Tributário",
+      "shortName": "Tributário",
+      "examQuestions": 5,
+      "group": "complementares",
+      "hoursPerCycle": 1,
+      "sortOrder": 11
+    },
+    {
+      "slug": "direito-ambiental",
+      "name": "Direito Ambiental",
+      "shortName": "Ambiental",
+      "examQuestions": 5,
+      "group": "complementares",
+      "hoursPerCycle": 1,
+      "sortOrder": 12
+    }
+  ],
+  "cycles": [
+    {
+      "kind": "A",
+      "title": "CICLO A: NÚCLEO DURO (13,0h por giro)",
+      "slots": [
+        {
+          "order": 1,
+          "discipline": "direito-penal",
+          "durationHours": 1.5,
+          "suggestedFocus": "Teoria / Lei Seca + Questões Cebraspe"
+        },
+        {
+          "order": 2,
+          "discipline": "direito-processual-penal",
+          "durationHours": 1.5,
+          "suggestedFocus": "Teoria / Lei Seca + Questões Cebraspe"
+        },
+        {
+          "order": 3,
+          "discipline": "direito-constitucional",
+          "durationHours": 1.5,
+          "suggestedFocus": "Teoria / Lei Seca + Questões Cebraspe"
+        },
+        {
+          "order": 4,
+          "discipline": "direito-administrativo",
+          "durationHours": 1.5,
+          "suggestedFocus": "Teoria / Lei Seca + Questões Cebraspe"
+        },
+        {
+          "order": 5,
+          "discipline": "legislacao-extravagante",
+          "durationHours": 1,
+          "suggestedFocus": "Lei Seca + Questões Cebraspe"
+        },
+        {
+          "order": 6,
+          "discipline": "direito-penal",
+          "durationHours": 1.5,
+          "suggestedFocus": "Jurisprudência + Questões Cebraspe"
+        },
+        {
+          "order": 7,
+          "discipline": "direito-processual-penal",
+          "durationHours": 1.5,
+          "suggestedFocus": "Jurisprudência + Questões Cebraspe"
+        },
+        {
+          "order": 8,
+          "discipline": "direito-constitucional",
+          "durationHours": 1,
+          "suggestedFocus": "Jurisprudência + Questões Cebraspe"
+        },
+        {
+          "order": 9,
+          "discipline": "direito-administrativo",
+          "durationHours": 1,
+          "suggestedFocus": "Jurisprudência + Questões Cebraspe"
+        },
+        {
+          "order": 10,
+          "discipline": "legislacao-extravagante",
+          "durationHours": 1,
+          "suggestedFocus": "Jurisprudência + Questões Cebraspe"
+        }
+      ]
+    },
+    {
+      "kind": "B",
+      "title": "CICLO B: COMPLEMENTARES (7,0h por giro)",
+      "slots": [
+        {
+          "order": 1,
+          "discipline": "direito-civil-empresarial",
+          "durationHours": 1,
+          "suggestedFocus": "Lei Seca + Questões Cebraspe"
+        },
+        {
+          "order": 2,
+          "discipline": "medicina-legal",
+          "durationHours": 1,
+          "suggestedFocus": "Teoria + Questões Cebraspe"
+        },
+        {
+          "order": 3,
+          "discipline": "criminologia",
+          "durationHours": 1,
+          "suggestedFocus": "Teoria + Questões Cebraspe"
+        },
+        {
+          "order": 4,
+          "discipline": "legislacao-estadual",
+          "durationHours": 1,
+          "suggestedFocus": "Lei Seca + Questões Cebraspe"
+        },
+        {
+          "order": 5,
+          "discipline": "direitos-humanos",
+          "durationHours": 1,
+          "suggestedFocus": "Teoria / Tratados + Questões Cebraspe"
+        },
+        {
+          "order": 6,
+          "discipline": "direito-tributario",
+          "durationHours": 1,
+          "suggestedFocus": "Lei Seca + Questões Cebraspe"
+        },
+        {
+          "order": 7,
+          "discipline": "direito-ambiental",
+          "durationHours": 1,
+          "suggestedFocus": "Lei Seca + Questões Cebraspe"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "discipline": "direito-constitucional",
+      "order": 1,
+      "code": "1",
+      "title": "Direito constitucional / 1.1 Noções gerais, ciclos constitucionais",
+      "label": "1 Direito constitucional / 1.1 Noções gerais, ciclos constitucionais"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 2,
+      "code": "2",
+      "title": "Poder constituinte (originário, derivado, reforma, revisão, emendas)",
+      "label": "2 Poder constituinte (originário, derivado, reforma, revisão, emendas)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 3,
+      "code": "3",
+      "title": "Controle de constitucionalidade (sistemas, ação/omissão, ADPF, desconstitucionalização)",
+      "label": "3 Controle de constitucionalidade (sistemas, ação/omissão, ADPF, desconstitucionalização)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 4,
+      "code": "4",
+      "title": "Interpretação constitucional",
+      "label": "4 Interpretação constitucional"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 5,
+      "code": "5",
+      "title": "Direitos e deveres fundamentais (individuais, coletivos, sociais, nacionalidade, políticos, remédios)",
+      "label": "5 Direitos e deveres fundamentais (individuais, coletivos, sociais, nacionalidade, políticos, remédios)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 6,
+      "code": "6",
+      "title": "Poder Legislativo (conceito, atribuições, garantias, atos e procedimentos)",
+      "label": "6 Poder Legislativo (conceito, atribuições, garantias, atos e procedimentos)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 7,
+      "code": "7",
+      "title": "Poder Executivo (forma/sistema de governo, chefia, atribuições e responsabilidades)",
+      "label": "7 Poder Executivo (forma/sistema de governo, chefia, atribuições e responsabilidades)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 8,
+      "code": "8",
+      "title": "Poder Judiciário",
+      "label": "8 Poder Judiciário"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 9,
+      "code": "9",
+      "title": "Funções essenciais à justiça",
+      "label": "9 Funções essenciais à justiça"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 10,
+      "code": "10",
+      "title": "Defesa do Estado e das instituições democráticas / Segurança pública",
+      "label": "10 Defesa do Estado e das instituições democráticas / Segurança pública"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 11,
+      "code": "11",
+      "title": "Atribuições constitucionais da Polícia Judiciária",
+      "label": "11 Atribuições constitucionais da Polícia Judiciária"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 12,
+      "code": "12",
+      "title": "Ordem social",
+      "label": "12 Ordem social"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 13,
+      "code": "13",
+      "title": "Tratados e convenções (Mérida, Palermo, Viena, Pacto de San José, Roma)",
+      "label": "13 Tratados e convenções (Mérida, Palermo, Viena, Pacto de San José, Roma)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 14,
+      "code": "14",
+      "title": "Conceito, objeto, elementos, classificações, aplicabilidade, neoconstitucionalismo",
+      "label": "14 Conceito, objeto, elementos, classificações, aplicabilidade, neoconstitucionalismo"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 15,
+      "code": "15",
+      "title": "Organização do Estado (União, Estados, Municípios, DF, Territórios)",
+      "label": "15 Organização do Estado (União, Estados, Municípios, DF, Territórios)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 16,
+      "code": "16",
+      "title": "Administração pública (disposições gerais e servidores públicos)",
+      "label": "16 Administração pública (disposições gerais e servidores públicos)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 17,
+      "code": "17",
+      "title": "Organização dos poderes (freios e contrapesos, CPI)",
+      "label": "17 Organização dos poderes (freios e contrapesos, CPI)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 18,
+      "code": "18",
+      "title": "Conselho Nacional de Justiça (CNJ)",
+      "label": "18 Conselho Nacional de Justiça (CNJ)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 19,
+      "code": "19",
+      "title": "Sistema Tributário Nacional (princípios, limitações, impostos, repartição)",
+      "label": "19 Sistema Tributário Nacional (princípios, limitações, impostos, repartição)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 20,
+      "code": "20",
+      "title": "Finanças públicas (normas gerais)",
+      "label": "20 Finanças públicas (normas gerais)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 21,
+      "code": "21",
+      "title": "Ordem econômica e financeira (princípios, política urbana, agrícola, fundiária)",
+      "label": "21 Ordem econômica e financeira (princípios, política urbana, agrícola, fundiária)"
+    },
+    {
+      "discipline": "direito-constitucional",
+      "order": 22,
+      "code": "22",
+      "title": "Sistema Financeiro Nacional",
+      "label": "22 Sistema Financeiro Nacional"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 1,
+      "code": "1",
+      "title": "Conceito, fontes e regime jurídico-administrativo (princípios)",
+      "label": "1 Conceito, fontes e regime jurídico-administrativo (princípios)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 2,
+      "code": "2",
+      "title": "Administração pública: organização, descentralização, desconcentração, órgãos",
+      "label": "2 Administração pública: organização, descentralização, desconcentração, órgãos"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 3,
+      "code": "3",
+      "title": "Administração indireta e entidades paralelas",
+      "label": "3 Administração indireta e entidades paralelas"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 4,
+      "code": "4",
+      "title": "Atos administrativos (conceito, requisitos, espécies, nulidades, revogação, anulação, convalidação)",
+      "label": "4 Atos administrativos (conceito, requisitos, espécies, nulidades, revogação, anulação, convalidação)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 5,
+      "code": "5",
+      "title": "Poderes da administração pública (hierárquico, disciplinar, poder de polícia)",
+      "label": "5 Poderes da administração pública (hierárquico, disciplinar, poder de polícia)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 6,
+      "code": "6",
+      "title": "Serviços públicos (regulação, concessão, permissão e autorização)",
+      "label": "6 Serviços públicos (regulação, concessão, permissão e autorização)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 7,
+      "code": "7",
+      "title": "Intervenção do Estado no domínio econômico e sobre a propriedade privada",
+      "label": "7 Intervenção do Estado no domínio econômico e sobre a propriedade privada"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 8,
+      "code": "8",
+      "title": "Bens públicos (regime jurídico, aquisição, alienação, utilização)",
+      "label": "8 Bens públicos (regime jurídico, aquisição, alienação, utilização)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 9,
+      "code": "9",
+      "title": "Licitações: modalidades e procedimentos",
+      "label": "9 Licitações: modalidades e procedimentos"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 10,
+      "code": "10",
+      "title": "Contratos administrativos",
+      "label": "10 Contratos administrativos"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 11,
+      "code": "11",
+      "title": "Convênios e consórcios administrativos",
+      "label": "11 Convênios e consórcios administrativos"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 12,
+      "code": "12",
+      "title": "Controle e responsabilização da administração (administrativo, judicial, legislativo)",
+      "label": "12 Controle e responsabilização da administração (administrativo, judicial, legislativo)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 13,
+      "code": "13",
+      "title": "Agentes públicos (espécies, cargo/emprego/função, provimento, vacância, responsabilidade)",
+      "label": "13 Agentes públicos (espécies, cargo/emprego/função, provimento, vacância, responsabilidade)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 14,
+      "code": "14",
+      "title": "Sistemas administrativos (inglês, francês e brasileiro)",
+      "label": "14 Sistemas administrativos (inglês, francês e brasileiro)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 15,
+      "code": "15",
+      "title": "Administração pública em sentido amplo, estrito, objetivo e subjetivo",
+      "label": "15 Administração pública em sentido amplo, estrito, objetivo e subjetivo"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 16,
+      "code": "16",
+      "title": "Regime jurídico-administrativo (supremacia e indisponibilidade, jurisprudência)",
+      "label": "16 Regime jurídico-administrativo (supremacia e indisponibilidade, jurisprudência)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 17,
+      "code": "17",
+      "title": "Agências reguladoras",
+      "label": "17 Agências reguladoras"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 18,
+      "code": "18",
+      "title": "Processo administrativo (Lei nº 9.784/1999)",
+      "label": "18 Processo administrativo (Lei nº 9.784/1999)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 19,
+      "code": "19",
+      "title": "Poderes e deveres da administração (regulamentar, agir, eficiência, probidade, abuso)",
+      "label": "19 Poderes e deveres da administração (regulamentar, agir, eficiência, probidade, abuso)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 20,
+      "code": "20",
+      "title": "Lei nº 8.987/1995 (Concessões e permissões)",
+      "label": "20 Lei nº 8.987/1995 (Concessões e permissões)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 21,
+      "code": "21",
+      "title": "Lei nº 11.079/2004 (Parceria público-privada - PPP)",
+      "label": "21 Lei nº 11.079/2004 (Parceria público-privada - PPP)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 22,
+      "code": "22",
+      "title": "Improbidade administrativa (Lei nº 8.429/1992)",
+      "label": "22 Improbidade administrativa (Lei nº 8.429/1992)"
+    },
+    {
+      "discipline": "direito-administrativo",
+      "order": 23,
+      "code": "23",
+      "title": "Processo administrativo disciplinar (PAD)",
+      "label": "23 Processo administrativo disciplinar (PAD)"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 1,
+      "code": "1",
+      "title": "Princípios e garantias penais fundamentais",
+      "label": "1 Princípios e garantias penais fundamentais"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 2,
+      "code": "2",
+      "title": "Direito penal e política criminal",
+      "label": "2 Direito penal e política criminal"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 3,
+      "code": "3",
+      "title": "Evolução epistemológica do direito penal",
+      "label": "3 Evolução epistemológica do direito penal"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 4,
+      "code": "4",
+      "title": "Escolas penais",
+      "label": "4 Escolas penais"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 5,
+      "code": "5",
+      "title": "Lei penal (fontes, interpretação, tempo, espaço, imunidades, concurso aparente)",
+      "label": "5 Lei penal (fontes, interpretação, tempo, espaço, imunidades, concurso aparente)"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 6,
+      "code": "6.1-6.7",
+      "title": "Teoria geral do crime (conceito, fato típico, causalidade, imputação objetiva)",
+      "label": "6.1-6.7 Teoria geral do crime (conceito, fato típico, causalidade, imputação objetiva)"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 7,
+      "code": "6.8-6.13",
+      "title": "Consumação, tentativa, desistência, arrependimento, crime impossível, erros",
+      "label": "6.8-6.13 Consumação, tentativa, desistência, arrependimento, crime impossível, erros"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 8,
+      "code": "6.14-6.17",
+      "title": "Ilicitude, culpabilidade e causas de exclusão",
+      "label": "6.14-6.17 Ilicitude, culpabilidade e causas de exclusão"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 9,
+      "code": "6.18",
+      "title": "Concurso de agentes (autoria, participação, elementares e circunstâncias)",
+      "label": "6.18 Concurso de agentes (autoria, participação, elementares e circunstâncias)"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 10,
+      "code": "7.1-7.6",
+      "title": "Teoria geral da pena (espécies, aplicação, sursis, livramento, reabilitação)",
+      "label": "7.1-7.6 Teoria geral da pena (espécies, aplicação, sursis, livramento, reabilitação)"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 11,
+      "code": "7.7-7.9",
+      "title": "Medidas de segurança, ação penal, extinção de punibilidade e prescrição",
+      "label": "7.7-7.9 Medidas de segurança, ação penal, extinção de punibilidade e prescrição"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 12,
+      "code": "8.1",
+      "title": "Crimes contra a pessoa",
+      "label": "8.1 Crimes contra a pessoa"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 13,
+      "code": "8.2",
+      "title": "Crimes contra o patrimônio",
+      "label": "8.2 Crimes contra o patrimônio"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 14,
+      "code": "8.3",
+      "title": "Crimes contra a propriedade imaterial",
+      "label": "8.3 Crimes contra a propriedade imaterial"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 15,
+      "code": "8.4",
+      "title": "Crimes contra a organização do trabalho",
+      "label": "8.4 Crimes contra a organização do trabalho"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 16,
+      "code": "8.5",
+      "title": "Crimes contra o sentimento religioso e respeito aos mortos",
+      "label": "8.5 Crimes contra o sentimento religioso e respeito aos mortos"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 17,
+      "code": "8.6",
+      "title": "Crimes contra a dignidade sexual",
+      "label": "8.6 Crimes contra a dignidade sexual"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 18,
+      "code": "8.7",
+      "title": "Crimes contra a família",
+      "label": "8.7 Crimes contra a família"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 19,
+      "code": "8.8",
+      "title": "Crimes contra a incolumidade pública",
+      "label": "8.8 Crimes contra a incolumidade pública"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 20,
+      "code": "8.9",
+      "title": "Crimes contra a paz pública",
+      "label": "8.9 Crimes contra a paz pública"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 21,
+      "code": "8.10",
+      "title": "Crimes contra a fé pública",
+      "label": "8.10 Crimes contra a fé pública"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 22,
+      "code": "8.11",
+      "title": "Crimes contra a administração pública",
+      "label": "8.11 Crimes contra a administração pública"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 23,
+      "code": "8.12",
+      "title": "Crimes contra o Estado democrático de direito",
+      "label": "8.12 Crimes contra o Estado democrático de direito"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 24,
+      "code": "9",
+      "title": "Disposições constitucionais aplicáveis ao direito penal",
+      "label": "9 Disposições constitucionais aplicáveis ao direito penal"
+    },
+    {
+      "discipline": "direito-penal",
+      "order": 25,
+      "code": "10",
+      "title": "Entendimento dos tribunais superiores em direito penal",
+      "label": "10 Entendimento dos tribunais superiores em direito penal"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 1,
+      "code": "1",
+      "title": "Direito processual penal (princípios, fontes, lei processual, sistemas)",
+      "label": "1 Direito processual penal (princípios, fontes, lei processual, sistemas)"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 2,
+      "code": "2",
+      "title": "Inquérito policial (natureza, instauração, indiciamento, prazos)",
+      "label": "2 Inquérito policial (natureza, instauração, indiciamento, prazos)"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 3,
+      "code": "3",
+      "title": "Ação penal (conceito, características, espécies e condições)",
+      "label": "3 Ação penal (conceito, características, espécies e condições)"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 4,
+      "code": "4",
+      "title": "Competência (critérios, incompetência, conexão e continência)",
+      "label": "4 Competência (critérios, incompetência, conexão e continência)"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 5,
+      "code": "5",
+      "title": "Questões e processos incidentes",
+      "label": "5 Questões e processos incidentes"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 6,
+      "code": "6",
+      "title": "Provas (teoria geral, ônus, ilícitas, meios de prova, busca e apreensão)",
+      "label": "6 Provas (teoria geral, ônus, ilícitas, meios de prova, busca e apreensão)"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 7,
+      "code": "7",
+      "title": "Sujeitos do processo (juiz, MP, acusado, defensor, auxiliares, impedimentos)",
+      "label": "7 Sujeitos do processo (juiz, MP, acusado, defensor, auxiliares, impedimentos)"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 8,
+      "code": "8",
+      "title": "Juizados especiais criminais (TCO, atos processuais)",
+      "label": "8 Juizados especiais criminais (TCO, atos processuais)"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 9,
+      "code": "9",
+      "title": "Prisão (mandado, flagrante, temporária, preventiva, liberdade provisória, fiança)",
+      "label": "9 Prisão (mandado, flagrante, temporária, preventiva, liberdade provisória, fiança)"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 10,
+      "code": "10",
+      "title": "Sentença criminal",
+      "label": "10 Sentença criminal"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 11,
+      "code": "11",
+      "title": "Citação, intimação, interdição de direito",
+      "label": "11 Citação, intimação, interdição de direito"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 12,
+      "code": "12",
+      "title": "Processos dos crimes de responsabilidade dos funcionários públicos",
+      "label": "12 Processos dos crimes de responsabilidade dos funcionários públicos"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 13,
+      "code": "13",
+      "title": "Sentença: coisa julgada, habeas corpus, mandado de segurança criminal",
+      "label": "13 Sentença: coisa julgada, habeas corpus, mandado de segurança criminal"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 14,
+      "code": "14",
+      "title": "Processo criminal de crimes comuns",
+      "label": "14 Processo criminal de crimes comuns"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 15,
+      "code": "15",
+      "title": "Processo penal constitucional",
+      "label": "15 Processo penal constitucional"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 16,
+      "code": "16",
+      "title": "Aplicação da lei processual no tempo, espaço e pessoas",
+      "label": "16 Aplicação da lei processual no tempo, espaço e pessoas"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 17,
+      "code": "17",
+      "title": "Disposições preliminares do Código de Processo Penal",
+      "label": "17 Disposições preliminares do Código de Processo Penal"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 18,
+      "code": "18-19",
+      "title": "Processo, procedimento e relação jurídica processual",
+      "label": "18-19 Processo, procedimento e relação jurídica processual"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 19,
+      "code": "20",
+      "title": "Ação civil ex delicto",
+      "label": "20 Ação civil ex delicto"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 20,
+      "code": "21",
+      "title": "Jurisdição e competência",
+      "label": "21 Jurisdição e competência"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 21,
+      "code": "22",
+      "title": "Medidas cautelares e liberdade provisória",
+      "label": "22 Medidas cautelares e liberdade provisória"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 22,
+      "code": "23",
+      "title": "Citações e intimações",
+      "label": "23 Citações e intimações"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 23,
+      "code": "24",
+      "title": "Nulidades",
+      "label": "24 Nulidades"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 24,
+      "code": "25",
+      "title": "Recursos em geral",
+      "label": "25 Recursos em geral"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 25,
+      "code": "26-28",
+      "title": "Execução das penas em espécie, incidentes e medidas provisórias",
+      "label": "26-28 Execução das penas em espécie, incidentes e medidas provisórias"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 26,
+      "code": "29",
+      "title": "Disposições constitucionais aplicáveis ao processo penal",
+      "label": "29 Disposições constitucionais aplicáveis ao processo penal"
+    },
+    {
+      "discipline": "direito-processual-penal",
+      "order": 27,
+      "code": "30",
+      "title": "Entendimento dos tribunais superiores em processo penal",
+      "label": "30 Entendimento dos tribunais superiores em processo penal"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 1,
+      "code": "1",
+      "title": "Estatuto do Desarmamento (Lei nº 10.826/2003)",
+      "label": "1 Estatuto do Desarmamento (Lei nº 10.826/2003)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 2,
+      "code": "2",
+      "title": "Crimes hediondos (Lei nº 8.072/1990)",
+      "label": "2 Crimes hediondos (Lei nº 8.072/1990)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 3,
+      "code": "3",
+      "title": "Crimes de preconceito de raça ou cor (Lei nº 7.716/1989)",
+      "label": "3 Crimes de preconceito de raça ou cor (Lei nº 7.716/1989)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 4,
+      "code": "4",
+      "title": "Crimes de abuso de autoridade (Lei nº 13.869/2019)",
+      "label": "4 Crimes de abuso de autoridade (Lei nº 13.869/2019)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 5,
+      "code": "5",
+      "title": "Crimes de tortura (Lei nº 9.455/1997)",
+      "label": "5 Crimes de tortura (Lei nº 9.455/1997)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 6,
+      "code": "6",
+      "title": "Estatuto da Criança e do Adolescente - ECA (Lei nº 8.069/1990)",
+      "label": "6 Estatuto da Criança e do Adolescente - ECA (Lei nº 8.069/1990)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 7,
+      "code": "7",
+      "title": "Estatuto da Pessoa Idosa (Lei nº 10.741/2003)",
+      "label": "7 Estatuto da Pessoa Idosa (Lei nº 10.741/2003)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 8,
+      "code": "8",
+      "title": "Organizações criminosas (Lei nº 12.850/2013)",
+      "label": "8 Organizações criminosas (Lei nº 12.850/2013)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 9,
+      "code": "9",
+      "title": "Interceptação telefônica (Lei nº 9.296/1996)",
+      "label": "9 Interceptação telefônica (Lei nº 9.296/1996)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 10,
+      "code": "10",
+      "title": "Crimes contra o Sistema Financeiro Nacional (Lei nº 7.492/1986)",
+      "label": "10 Crimes contra o Sistema Financeiro Nacional (Lei nº 7.492/1986)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 11,
+      "code": "11",
+      "title": "Crimes eleitorais (Leis nº 4.737/1965 e nº 9.504/1997)",
+      "label": "11 Crimes eleitorais (Leis nº 4.737/1965 e nº 9.504/1997)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 12,
+      "code": "12",
+      "title": "Crimes de trânsito (Lei nº 9.503/1997)",
+      "label": "12 Crimes de trânsito (Lei nº 9.503/1997)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 13,
+      "code": "13",
+      "title": "Execução penal - LEP (Lei nº 7.210/1984)",
+      "label": "13 Execução penal - LEP (Lei nº 7.210/1984)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 14,
+      "code": "14",
+      "title": "Juizados especiais criminais (Lei nº 9.099/1995)",
+      "label": "14 Juizados especiais criminais (Lei nº 9.099/1995)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 15,
+      "code": "15",
+      "title": "Crimes contra a ordem tributária (Lei nº 8.137/1990)",
+      "label": "15 Crimes contra a ordem tributária (Lei nº 8.137/1990)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 16,
+      "code": "16",
+      "title": "Lei Maria da Penha (Lei nº 11.340/2006)",
+      "label": "16 Lei Maria da Penha (Lei nº 11.340/2006)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 17,
+      "code": "17",
+      "title": "Lei de drogas (Lei nº 11.343/2006)",
+      "label": "17 Lei de drogas (Lei nº 11.343/2006)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 18,
+      "code": "18",
+      "title": "Crimes contra as relações de consumo (Lei nº 8.078/1990)",
+      "label": "18 Crimes contra as relações de consumo (Lei nº 8.078/1990)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 19,
+      "code": "19",
+      "title": "Contravenções penais (Decreto-Lei nº 3.688/1941)",
+      "label": "19 Contravenções penais (Decreto-Lei nº 3.688/1941)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 20,
+      "code": "20",
+      "title": "Crimes ambientais (Lei nº 9.605/1998)",
+      "label": "20 Crimes ambientais (Lei nº 9.605/1998)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 21,
+      "code": "21",
+      "title": "Identificação criminal (Lei nº 12.037/2009)",
+      "label": "21 Identificação criminal (Lei nº 12.037/2009)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 22,
+      "code": "22",
+      "title": "Estatuto da Igualdade Racial (Lei nº 12.288/2010)",
+      "label": "22 Estatuto da Igualdade Racial (Lei nº 12.288/2010)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 23,
+      "code": "23",
+      "title": "Investigação criminal (Lei nº 12.830/2013)",
+      "label": "23 Investigação criminal (Lei nº 12.830/2013)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 24,
+      "code": "24",
+      "title": "Estatuto da Juventude (Lei nº 12.852/2013)",
+      "label": "24 Estatuto da Juventude (Lei nº 12.852/2013)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 25,
+      "code": "25",
+      "title": "Crimes contra a economia popular (Lei nº 1.521/1951)",
+      "label": "25 Crimes contra a economia popular (Lei nº 1.521/1951)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 26,
+      "code": "26",
+      "title": "Crime de genocídio (Lei nº 2.889/1956)",
+      "label": "26 Crime de genocídio (Lei nº 2.889/1956)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 27,
+      "code": "27",
+      "title": "Estatuto do Índio (Lei nº 6.001/1973)",
+      "label": "27 Estatuto do Índio (Lei nº 6.001/1973)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 28,
+      "code": "28",
+      "title": "Crimes contra a ordem econômica (Lei nº 8.176/1991)",
+      "label": "28 Crimes contra a ordem econômica (Lei nº 8.176/1991)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 29,
+      "code": "29",
+      "title": "Discriminação da gravidez (Lei nº 9.029/1995)",
+      "label": "29 Discriminação da gravidez (Lei nº 9.029/1995)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 30,
+      "code": "30",
+      "title": "Crimes contra a propriedade industrial (Lei nº 9.279/1996)",
+      "label": "30 Crimes contra a propriedade industrial (Lei nº 9.279/1996)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 31,
+      "code": "31",
+      "title": "Lei de transplante (Lei nº 9.434/1997)",
+      "label": "31 Lei de transplante (Lei nº 9.434/1997)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 32,
+      "code": "32",
+      "title": "Crimes de programa de computador (Lei nº 9.609/1998)",
+      "label": "32 Crimes de programa de computador (Lei nº 9.609/1998)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 33,
+      "code": "33",
+      "title": "Lavagem de dinheiro (Lei nº 9.613/1998)",
+      "label": "33 Lavagem de dinheiro (Lei nº 9.613/1998)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 34,
+      "code": "34",
+      "title": "Proteção a vítimas e testemunhas (Lei nº 9.807/1999)",
+      "label": "34 Proteção a vítimas e testemunhas (Lei nº 9.807/1999)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 35,
+      "code": "35",
+      "title": "Lei Geral do Esporte (Lei nº 14.597/2023)",
+      "label": "35 Lei Geral do Esporte (Lei nº 14.597/2023)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 36,
+      "code": "36",
+      "title": "Crimes falimentares (Lei nº 11.101/2005)",
+      "label": "36 Crimes falimentares (Lei nº 11.101/2005)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 37,
+      "code": "37",
+      "title": "Lei de Biossegurança (Lei nº 11.105/2005)",
+      "label": "37 Lei de Biossegurança (Lei nº 11.105/2005)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 38,
+      "code": "38",
+      "title": "Crimes de responsabilidade (Decreto-Lei nº 201/1967)",
+      "label": "38 Crimes de responsabilidade (Decreto-Lei nº 201/1967)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 39,
+      "code": "39",
+      "title": "Crimes contra o mercado de capitais (Lei nº 6.385/1976)",
+      "label": "39 Crimes contra o mercado de capitais (Lei nº 6.385/1976)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 40,
+      "code": "40",
+      "title": "Crimes contra a pessoa com deficiência (Lei nº 13.146/2015)",
+      "label": "40 Crimes contra a pessoa com deficiência (Lei nº 13.146/2015)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 41,
+      "code": "41",
+      "title": "Terrorismo (Lei nº 13.260/2016)",
+      "label": "41 Terrorismo (Lei nº 13.260/2016)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 42,
+      "code": "42",
+      "title": "Violência doméstica contra criança/adolescente (Lei nº 14.344/2022)",
+      "label": "42 Violência doméstica contra criança/adolescente (Lei nº 14.344/2022)"
+    },
+    {
+      "discipline": "legislacao-extravagante",
+      "order": 43,
+      "code": "43",
+      "title": "Marco Legal do Combate ao Crime Organizado (Lei nº 15.358/2026)",
+      "label": "43 Marco Legal do Combate ao Crime Organizado (Lei nº 15.358/2026)"
+    },
+    {
+      "discipline": "legislacao-estadual",
+      "order": 1,
+      "code": "1",
+      "title": "Constituição do Estado de Pernambuco (artigos 101 a 105-B)",
+      "label": "1 Constituição do Estado de Pernambuco (artigos 101 a 105-B)"
+    },
+    {
+      "discipline": "legislacao-estadual",
+      "order": 2,
+      "code": "2",
+      "title": "Lei estadual nº 6.425/1972 (Estatuto do Policial Civil)",
+      "label": "2 Lei estadual nº 6.425/1972 (Estatuto do Policial Civil)"
+    },
+    {
+      "discipline": "legislacao-estadual",
+      "order": 3,
+      "code": "3",
+      "title": "Lei estadual nº 6.123/1968 (Estatuto do Servidor de PE)",
+      "label": "3 Lei estadual nº 6.123/1968 (Estatuto do Servidor de PE)"
+    },
+    {
+      "discipline": "legislacao-estadual",
+      "order": 4,
+      "code": "4",
+      "title": "Lei Complementar estadual nº 137/2008",
+      "label": "4 Lei Complementar estadual nº 137/2008"
+    },
+    {
+      "discipline": "legislacao-estadual",
+      "order": 5,
+      "code": "5",
+      "title": "Lei Complementar estadual nº 317/2015",
+      "label": "5 Lei Complementar estadual nº 317/2015"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 1,
+      "code": "1",
+      "title": "Conceitos, importâncias e divisões da medicina legal",
+      "label": "1 Conceitos, importâncias e divisões da medicina legal"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 2,
+      "code": "2",
+      "title": "Corpo de delito, perícia e peritos em medicina legal",
+      "label": "2 Corpo de delito, perícia e peritos em medicina legal"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 3,
+      "code": "3",
+      "title": "Documentos médico-legais / identidade, identificação e reconhecimento",
+      "label": "3 Documentos médico-legais / identidade, identificação e reconhecimento"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 4,
+      "code": "4",
+      "title": "Principais métodos de identificação",
+      "label": "4 Principais métodos de identificação"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 5,
+      "code": "5",
+      "title": "Lesões e mortes por ação contundente, armas brancas e PAF",
+      "label": "5 Lesões e mortes por ação contundente, armas brancas e PAF"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 6,
+      "code": "6",
+      "title": "Diagnóstico da morte, fenômenos cadavéricos, cronotanatognose, exumação",
+      "label": "6 Diagnóstico da morte, fenômenos cadavéricos, cronotanatognose, exumação"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 7,
+      "code": "7",
+      "title": "Exame de locais de crime / toxicomanias / ação térmica, elétrica, química",
+      "label": "7 Exame de locais de crime / toxicomanias / ação térmica, elétrica, química"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 8,
+      "code": "8",
+      "title": "Aspectos médico-legais dos crimes contra a liberdade sexual",
+      "label": "8 Aspectos médico-legais dos crimes contra a liberdade sexual"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 9,
+      "code": "9",
+      "title": "Asfixias (constrição cervical, sufocação, restrição torácica, meio ambiente)",
+      "label": "9 Asfixias (constrição cervical, sufocação, restrição torácica, meio ambiente)"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 10,
+      "code": "10",
+      "title": "Aspectos médico-legais do aborto, infanticídio e abandono de recém-nascido",
+      "label": "10 Aspectos médico-legais do aborto, infanticídio e abandono de recém-nascido"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 11,
+      "code": "11",
+      "title": "Modificadores e avaliação pericial da imputabilidade e capacidade civil",
+      "label": "11 Modificadores e avaliação pericial da imputabilidade e capacidade civil"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 12,
+      "code": "12",
+      "title": "Aspectos médico-legais do testemunho, confissão e acareação",
+      "label": "12 Aspectos médico-legais do testemunho, confissão e acareação"
+    },
+    {
+      "discipline": "medicina-legal",
+      "order": 13,
+      "code": "13",
+      "title": "Lesões corporais e maus-tratos a menores e idosos",
+      "label": "13 Lesões corporais e maus-tratos a menores e idosos"
+    },
+    {
+      "discipline": "criminologia",
+      "order": 1,
+      "code": "1",
+      "title": "Criminologia: conceito, métodos (empirismo/interdisciplinaridade) e objetos",
+      "label": "1 Criminologia: conceito, métodos (empirismo/interdisciplinaridade) e objetos"
+    },
+    {
+      "discipline": "criminologia",
+      "order": 2,
+      "code": "2",
+      "title": "Funções da criminologia, política criminal e direito penal",
+      "label": "2 Funções da criminologia, política criminal e direito penal"
+    },
+    {
+      "discipline": "criminologia",
+      "order": 3,
+      "code": "3.1",
+      "title": "Modelos teóricos da criminologia e teorias sociológicas",
+      "label": "3.1 Modelos teóricos da criminologia e teorias sociológicas"
+    },
+    {
+      "discipline": "criminologia",
+      "order": 4,
+      "code": "3.2-3.5",
+      "title": "Prevenção primária, secundária e terciária no Estado Democrático",
+      "label": "3.2-3.5 Prevenção primária, secundária e terciária no Estado Democrático"
+    },
+    {
+      "discipline": "criminologia",
+      "order": 5,
+      "code": "3.6",
+      "title": "Modelos de reação ao crime",
+      "label": "3.6 Modelos de reação ao crime"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 1,
+      "code": "1",
+      "title": "Lei de Introdução às Normas do Direito Brasileiro (LINDB)",
+      "label": "1 Lei de Introdução às Normas do Direito Brasileiro (LINDB)"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 2,
+      "code": "2",
+      "title": "Pessoa natural",
+      "label": "2 Pessoa natural"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 3,
+      "code": "3",
+      "title": "Pessoa jurídica",
+      "label": "3 Pessoa jurídica"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 4,
+      "code": "4",
+      "title": "Personalidade",
+      "label": "4 Personalidade"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 5,
+      "code": "5",
+      "title": "Domicílio e residência",
+      "label": "5 Domicílio e residência"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 6,
+      "code": "6",
+      "title": "Bens e diferentes classes de bens",
+      "label": "6 Bens e diferentes classes de bens"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 7,
+      "code": "7",
+      "title": "Fato jurídico (atos lícitos/ilícitos, negócio jurídico, prescrição, decadência)",
+      "label": "7 Fato jurídico (atos lícitos/ilícitos, negócio jurídico, prescrição, decadência)"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 8,
+      "code": "8",
+      "title": "Posse, propriedade e direito real sobre coisa alheia",
+      "label": "8 Posse, propriedade e direito real sobre coisa alheia"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 9,
+      "code": "9",
+      "title": "Responsabilidade civil (teoria da culpa e do risco)",
+      "label": "9 Responsabilidade civil (teoria da culpa e do risco)"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 10,
+      "code": "10",
+      "title": "Direito empresarial (origem, fontes, empresário, teoria da empresa)",
+      "label": "10 Direito empresarial (origem, fontes, empresário, teoria da empresa)"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 11,
+      "code": "11",
+      "title": "Teoria geral dos títulos de crédito (letra, cheque, nota, duplicata)",
+      "label": "11 Teoria geral dos títulos de crédito (letra, cheque, nota, duplicata)"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 12,
+      "code": "12",
+      "title": "Espécies de empresa (responsabilidade dos sócios, sócio oculto, segredo)",
+      "label": "12 Espécies de empresa (responsabilidade dos sócios, sócio oculto, segredo)"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 13,
+      "code": "13",
+      "title": "Teoria geral do direito societário (LTDA, S.A., falência, recuperação)",
+      "label": "13 Teoria geral do direito societário (LTDA, S.A., falência, recuperação)"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 14,
+      "code": "14",
+      "title": "Sistema Financeiro Nacional (liquidação extrajudicial, SFH)",
+      "label": "14 Sistema Financeiro Nacional (liquidação extrajudicial, SFH)"
+    },
+    {
+      "discipline": "direito-civil-empresarial",
+      "order": 15,
+      "code": "15",
+      "title": "Títulos de crédito (atributos gerais, Leis Uniformes de Genebra)",
+      "label": "15 Títulos de crédito (atributos gerais, Leis Uniformes de Genebra)"
+    },
+    {
+      "discipline": "direitos-humanos",
+      "order": 1,
+      "code": "1",
+      "title": "Teoria geral dos direitos humanos (conceito, princípios, evolução histórica)",
+      "label": "1 Teoria geral dos direitos humanos (conceito, princípios, evolução histórica)"
+    },
+    {
+      "discipline": "direitos-humanos",
+      "order": 2,
+      "code": "2",
+      "title": "Sistemas de proteção (global, interamericano, tratados, Constituição)",
+      "label": "2 Sistemas de proteção (global, interamericano, tratados, Constituição)"
+    },
+    {
+      "discipline": "direitos-humanos",
+      "order": 3,
+      "code": "3",
+      "title": "Democracia, cidadania e direitos humanos",
+      "label": "3 Democracia, cidadania e direitos humanos"
+    },
+    {
+      "discipline": "direitos-humanos",
+      "order": 4,
+      "code": "4",
+      "title": "Direitos humanos e grupos vulneráveis",
+      "label": "4 Direitos humanos e grupos vulneráveis"
+    },
+    {
+      "discipline": "direitos-humanos",
+      "order": 5,
+      "code": "5",
+      "title": "Segurança pública e direitos humanos (uso da força, tortura, pessoa presa)",
+      "label": "5 Segurança pública e direitos humanos (uso da força, tortura, pessoa presa)"
+    },
+    {
+      "discipline": "direitos-humanos",
+      "order": 6,
+      "code": "6",
+      "title": "Política Nacional de Direitos Humanos e educação em DH",
+      "label": "6 Política Nacional de Direitos Humanos e educação em DH"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 1,
+      "code": "1",
+      "title": "Poder de tributar do Estado",
+      "label": "1 Poder de tributar do Estado"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 2,
+      "code": "2",
+      "title": "Direito tributário: conceito e princípios",
+      "label": "2 Direito tributário: conceito e princípios"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 3,
+      "code": "3",
+      "title": "Tributo: conceito e espécies",
+      "label": "3 Tributo: conceito e espécies"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 4,
+      "code": "4",
+      "title": "Código Tributário Nacional (CTN)",
+      "label": "4 Código Tributário Nacional (CTN)"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 5,
+      "code": "5",
+      "title": "Normas gerais de direito tributário",
+      "label": "5 Normas gerais de direito tributário"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 6,
+      "code": "6",
+      "title": "Obrigação tributária (conceito, fato gerador, sujeitos, domicílio)",
+      "label": "6 Obrigação tributária (conceito, fato gerador, sujeitos, domicílio)"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 7,
+      "code": "7",
+      "title": "Crédito tributário (lançamento, suspensão, extinção, exclusão, prescrição)",
+      "label": "7 Crédito tributário (lançamento, suspensão, extinção, exclusão, prescrição)"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 8,
+      "code": "8",
+      "title": "Responsabilidade tributária (solidariedade, sucessão, terceiros)",
+      "label": "8 Responsabilidade tributária (solidariedade, sucessão, terceiros)"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 9,
+      "code": "9",
+      "title": "Sistema Tributário Nacional (princípios e limitações ao poder de tributar)",
+      "label": "9 Sistema Tributário Nacional (princípios e limitações ao poder de tributar)"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 10,
+      "code": "10",
+      "title": "Tributos da União, Estados, DF e Municípios",
+      "label": "10 Tributos da União, Estados, DF e Municípios"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 11,
+      "code": "11",
+      "title": "Processo judicial tributário (execução fiscal, embargos, anulatória)",
+      "label": "11 Processo judicial tributário (execução fiscal, embargos, anulatória)"
+    },
+    {
+      "discipline": "direito-tributario",
+      "order": 12,
+      "code": "12",
+      "title": "Ilícito tributário (administrativo, penal e crimes contra a ordem tributária)",
+      "label": "12 Ilícito tributário (administrativo, penal e crimes contra a ordem tributária)"
+    },
+    {
+      "discipline": "direito-ambiental",
+      "order": 1,
+      "code": "1",
+      "title": "Princípios do direito ambiental",
+      "label": "1 Princípios do direito ambiental"
+    },
+    {
+      "discipline": "direito-ambiental",
+      "order": 2,
+      "code": "2",
+      "title": "Meio ambiente na Constituição Federal",
+      "label": "2 Meio ambiente na Constituição Federal"
+    },
+    {
+      "discipline": "direito-ambiental",
+      "order": 3,
+      "code": "3",
+      "title": "Legislação florestal (Leis nº 12.651/2012, 11.428/2006, 11.284/2006)",
+      "label": "3 Legislação florestal (Leis nº 12.651/2012, 11.428/2006, 11.284/2006)"
+    },
+    {
+      "discipline": "direito-ambiental",
+      "order": 4,
+      "code": "4",
+      "title": "Unidades de conservação (Lei nº 9.985/2000) e Lei nº 11.516/2007",
+      "label": "4 Unidades de conservação (Lei nº 9.985/2000) e Lei nº 11.516/2007"
+    },
+    {
+      "discipline": "direito-ambiental",
+      "order": 5,
+      "code": "5.1",
+      "title": "Crimes e infrações ambientais (Lei nº 9.605/1998)",
+      "label": "5.1 Crimes e infrações ambientais (Lei nº 9.605/1998)"
+    },
+    {
+      "discipline": "direito-ambiental",
+      "order": 6,
+      "code": "5.2",
+      "title": "Procedimento administrativo (Decreto nº 6.514/2008)",
+      "label": "5.2 Procedimento administrativo (Decreto nº 6.514/2008)"
+    },
+    {
+      "discipline": "direito-ambiental",
+      "order": 7,
+      "code": "5.3",
+      "title": "Licenciamento ambiental (LC nº 140/2011, Lei nº 6.938/1981, CONAMA 428)",
+      "label": "5.3 Licenciamento ambiental (LC nº 140/2011, Lei nº 6.938/1981, CONAMA 428)"
+    },
+    {
+      "discipline": "direito-ambiental",
+      "order": 8,
+      "code": "6",
+      "title": "SISNAMA, SNUC, PNMA, biodiversidade e biossegurança (OGM)",
+      "label": "6 SISNAMA, SNUC, PNMA, biodiversidade e biossegurança (OGM)"
+    },
+    {
+      "discipline": "direito-ambiental",
+      "order": 9,
+      "code": "7",
+      "title": "Responsabilidade ambiental: dano e reparação ambiental",
+      "label": "7 Responsabilidade ambiental: dano e reparação ambiental"
+    }
+  ],
+  "blockTemplates": {
+    "sunday": [
+      {
+        "order": 1,
+        "label": "Bloco 1",
+        "plannedMinutes": 90,
+        "start": "04:00",
+        "end": "06:00"
+      },
+      {
+        "order": 2,
+        "label": "Bloco 2A",
+        "plannedMinutes": 45,
+        "start": "06:00",
+        "end": "07:00"
+      },
+      {
+        "order": 3,
+        "label": "Bloco 2B",
+        "plannedMinutes": 45,
+        "start": "07:00",
+        "end": "08:00"
+      },
+      {
+        "order": 4,
+        "label": "Bloco 3",
+        "plannedMinutes": 90,
+        "start": "09:00",
+        "end": "11:00"
+      },
+      {
+        "order": 5,
+        "label": "Bloco 4",
+        "plannedMinutes": 90,
+        "start": "13:00",
+        "end": "15:00"
+      },
+      {
+        "order": 6,
+        "label": "Bloco 5",
+        "plannedMinutes": 90,
+        "start": "15:00",
+        "end": "17:00"
+      }
+    ],
+    "weekday": [
+      {
+        "order": 1,
+        "label": "Bloco 1",
+        "plannedMinutes": 90,
+        "start": "04:00",
+        "end": "06:00"
+      },
+      {
+        "order": 2,
+        "label": "Bloco 2A",
+        "plannedMinutes": 45,
+        "start": "06:00",
+        "end": "07:00"
+      },
+      {
+        "order": 3,
+        "label": "Bloco 2B",
+        "plannedMinutes": 45,
+        "start": "07:00",
+        "end": "08:00"
+      },
+      {
+        "order": 4,
+        "label": "Bloco 3",
+        "plannedMinutes": 90,
+        "start": "18:00",
+        "end": "20:00"
+      },
+      {
+        "order": 5,
+        "label": "Bloco 4",
+        "plannedMinutes": 45,
+        "start": "20:00",
+        "end": "21:00"
+      }
+    ],
+    "saturday_holiday": [
+      {
+        "order": 1,
+        "label": "Bloco 1",
+        "plannedMinutes": 90,
+        "start": "04:00",
+        "end": "06:00"
+      },
+      {
+        "order": 2,
+        "label": "Bloco 2A",
+        "plannedMinutes": 45,
+        "start": "06:00",
+        "end": "07:00"
+      },
+      {
+        "order": 3,
+        "label": "Bloco 2B",
+        "plannedMinutes": 45,
+        "start": "07:00",
+        "end": "08:00"
+      },
+      {
+        "order": 4,
+        "label": "Bloco 3",
+        "plannedMinutes": 90,
+        "start": "09:00",
+        "end": "11:00"
+      },
+      {
+        "order": 5,
+        "label": "Bloco 4A",
+        "plannedMinutes": 45,
+        "start": "13:00",
+        "end": "14:00"
+      },
+      {
+        "order": 6,
+        "label": "Bloco 4B",
+        "plannedMinutes": 45,
+        "start": "14:00",
+        "end": "15:00"
+      },
+      {
+        "order": 7,
+        "label": "Bloco 5",
+        "plannedMinutes": 90,
+        "start": "15:00",
+        "end": "17:00"
+      },
+      {
+        "order": 8,
+        "label": "Bloco 6A",
+        "plannedMinutes": 45,
+        "start": "18:00",
+        "end": "19:00"
+      },
+      {
+        "order": 9,
+        "label": "Bloco 6B",
+        "plannedMinutes": 45,
+        "start": "19:00",
+        "end": "20:00"
+      }
+    ]
+  },
+  "holidays": [
+    {
+      "date": "2026-12-25",
+      "name": "Natal"
+    },
+    {
+      "date": "2027-01-01",
+      "name": "Confraternização Universal"
+    },
+    {
+      "date": "2027-02-08",
+      "name": "Carnaval (Segunda)"
+    },
+    {
+      "date": "2027-02-09",
+      "name": "Carnaval (Terça)"
+    }
+  ],
+  "days": [
+    {
+      "dayNumber": 1,
+      "date": "2026-12-20",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 2,
+      "date": "2026-12-21",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 3,
+      "date": "2026-12-22",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 4,
+      "date": "2026-12-23",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 5,
+      "date": "2026-12-24",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 6,
+      "date": "2026-12-25",
+      "weekday": "Sexta",
+      "kind": "holiday",
+      "label": "Natal",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 7,
+      "date": "2026-12-26",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 8,
+      "date": "2026-12-27",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 9,
+      "date": "2026-12-28",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 10,
+      "date": "2026-12-29",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 11,
+      "date": "2026-12-30",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 12,
+      "date": "2026-12-31",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 13,
+      "date": "2027-01-01",
+      "weekday": "Sexta",
+      "kind": "holiday",
+      "label": "Confraternização Universal",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 14,
+      "date": "2027-01-02",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 15,
+      "date": "2027-01-03",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 16,
+      "date": "2027-01-04",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 17,
+      "date": "2027-01-05",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 18,
+      "date": "2027-01-06",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 19,
+      "date": "2027-01-07",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 20,
+      "date": "2027-01-08",
+      "weekday": "Sexta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 21,
+      "date": "2027-01-09",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 22,
+      "date": "2027-01-10",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 23,
+      "date": "2027-01-11",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 24,
+      "date": "2027-01-12",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 25,
+      "date": "2027-01-13",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 26,
+      "date": "2027-01-14",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 27,
+      "date": "2027-01-15",
+      "weekday": "Sexta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 28,
+      "date": "2027-01-16",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 29,
+      "date": "2027-01-17",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 30,
+      "date": "2027-01-18",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 31,
+      "date": "2027-01-19",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 32,
+      "date": "2027-01-20",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 33,
+      "date": "2027-01-21",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 34,
+      "date": "2027-01-22",
+      "weekday": "Sexta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 35,
+      "date": "2027-01-23",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 36,
+      "date": "2027-01-24",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 37,
+      "date": "2027-01-25",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 38,
+      "date": "2027-01-26",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 39,
+      "date": "2027-01-27",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 40,
+      "date": "2027-01-28",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 41,
+      "date": "2027-01-29",
+      "weekday": "Sexta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 42,
+      "date": "2027-01-30",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 43,
+      "date": "2027-01-31",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 44,
+      "date": "2027-02-01",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 45,
+      "date": "2027-02-02",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 46,
+      "date": "2027-02-03",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 47,
+      "date": "2027-02-04",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 48,
+      "date": "2027-02-05",
+      "weekday": "Sexta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 49,
+      "date": "2027-02-06",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 50,
+      "date": "2027-02-07",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 51,
+      "date": "2027-02-08",
+      "weekday": "Segunda",
+      "kind": "holiday",
+      "label": "Carnaval (Segunda)",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 52,
+      "date": "2027-02-09",
+      "weekday": "Terça",
+      "kind": "holiday",
+      "label": "Carnaval (Terça)",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 53,
+      "date": "2027-02-10",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 54,
+      "date": "2027-02-11",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 55,
+      "date": "2027-02-12",
+      "weekday": "Sexta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 56,
+      "date": "2027-02-13",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 57,
+      "date": "2027-02-14",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 58,
+      "date": "2027-02-15",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 59,
+      "date": "2027-02-16",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 60,
+      "date": "2027-02-17",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 61,
+      "date": "2027-02-18",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 62,
+      "date": "2027-02-19",
+      "weekday": "Sexta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 63,
+      "date": "2027-02-20",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 64,
+      "date": "2027-02-21",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 65,
+      "date": "2027-02-22",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 66,
+      "date": "2027-02-23",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 67,
+      "date": "2027-02-24",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 68,
+      "date": "2027-02-25",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 69,
+      "date": "2027-02-26",
+      "weekday": "Sexta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 70,
+      "date": "2027-02-27",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 71,
+      "date": "2027-02-28",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 72,
+      "date": "2027-03-01",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 73,
+      "date": "2027-03-02",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 74,
+      "date": "2027-03-03",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 75,
+      "date": "2027-03-04",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 76,
+      "date": "2027-03-05",
+      "weekday": "Sexta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 77,
+      "date": "2027-03-06",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    },
+    {
+      "dayNumber": 78,
+      "date": "2027-03-07",
+      "weekday": "Domingo",
+      "kind": "sunday",
+      "label": "Domingo",
+      "grossHours": 10,
+      "netHours": 7.5
+    },
+    {
+      "dayNumber": 79,
+      "date": "2027-03-08",
+      "weekday": "Segunda",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 80,
+      "date": "2027-03-09",
+      "weekday": "Terça",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 81,
+      "date": "2027-03-10",
+      "weekday": "Quarta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 82,
+      "date": "2027-03-11",
+      "weekday": "Quinta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 83,
+      "date": "2027-03-12",
+      "weekday": "Sexta",
+      "kind": "weekday",
+      "label": "Dia Útil",
+      "grossHours": 7,
+      "netHours": 5.25
+    },
+    {
+      "dayNumber": 84,
+      "date": "2027-03-13",
+      "weekday": "Sábado",
+      "kind": "saturday",
+      "label": "Sábado",
+      "grossHours": 12,
+      "netHours": 9.0
+    }
+  ],
+  "exampleSessions": [
+    {
+      "date": "2026-12-20",
+      "block": "Bloco 1 (90 min)",
+      "cycle": "Núcleo Duro",
+      "discipline": "direito-penal",
+      "studyType": "Teoria + Questões",
+      "minutesStudied": null,
+      "questions": 35,
+      "correct": 30,
+      "topic": "Teoria do Crime — Fato Típico e Ilicitude"
+    },
+    {
+      "date": "2026-12-20",
+      "block": "Bloco 2A (45 min)",
+      "cycle": "Complementares",
+      "discipline": "criminologia",
+      "studyType": "Lei Seca",
+      "minutesStudied": null,
+      "questions": 25,
+      "correct": 18,
+      "topic": "Escolas Criminológicas e Vitimologia"
+    },
+    {
+      "date": "2026-12-20",
+      "block": "Bloco 5 (90 min)",
+      "cycle": "Núcleo Duro",
+      "discipline": "direito-administrativo",
+      "studyType": "Questões",
+      "minutesStudied": 90,
+      "questions": null,
+      "correct": null,
+      "topic": "5 Poderes da administração pública (hierárquico, disciplinar, poder de polícia)"
+    }
+  ]
+}
