@@ -1,0 +1,30 @@
+{
+	"name": "@planilhaestudos/platform-worker",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "cf dev --port 8788",
+		"build": "cf build",
+		"deploy": "cf deploy",
+		"types:cf": "cf workers types",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@planilhaestudos/shared": "workspace:*",
+		"drizzle-orm": "^0.45.4",
+		"fflate": "^0.8.4",
+		"postal-mime": "^4.2.2",
+		"ulidx": "^2.4.1",
+		"valibot": "^1.6.0"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "^2.2.0",
+		"@cloudflare/vitest-plugin": "^1.13.0",
+		"cf": "^1.2.0",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.5",
+		"vitest": "^5.1.2"
+	}
+}

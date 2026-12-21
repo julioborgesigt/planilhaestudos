@@ -1,0 +1,49 @@
+{
+	"name": "@planilhaestudos/web",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.ts",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "cf build",
+		"preview": "vite preview",
+		"deploy": "cf deploy",
+		"prepare": "svelte-kit sync || echo ''",
+		"types:cf": "cf workers types",
+		"typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest run --passWithNoTests",
+		"db:migrate:local": "cf d1 migrations apply --local --dir ../../packages/shared/drizzle"
+	},
+	"dependencies": {
+		"@better-auth/drizzle-adapter": "^1.7.31",
+		"@internationalized/date": "^3.12.4",
+		"@lucide/svelte": "^1.94.0",
+		"@opentelemetry/api": "^1.10.0",
+		"@planilhaestudos/shared": "workspace:*",
+		"better-auth": "^1.7.31",
+		"bits-ui": "^2.24.3",
+		"drizzle-orm": "^0.45.4",
+		"fflate": "^0.8.4",
+		"ulidx": "^2.4.1",
+		"valibot": "^1.6.0"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "^2.2.0",
+		"@sveltejs/adapter-cloudflare": "^10.0.1",
+		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/ts-content-mapper": "^0.2.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@tailwindcss/vite": "^4.3.5",
+		"cf": "^1.2.0",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.1",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.5",
+		"vitest": "^5.1.2"
+	}
+}

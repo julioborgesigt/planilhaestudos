@@ -3,15 +3,13 @@ node_modules/
 .pnpm-store/
 
 # SvelteKit & Vite
-.svelte-kit/
-build/
-dist/
+**/.svelte-kit/
+**/build/
+**/dist/
 
 # Cloudflare CLI (cf) & Workers local state
-.cloudflare/output/
-.cloudflare/state/
-.cloudflare/types/
-.wrangler/
+**/.cloudflare/
+**/.wrangler/
 
 # Variáveis de ambiente e segredos locais
 .env

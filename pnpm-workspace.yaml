@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+  - "workers/*"
+  - "packages/*"
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - postal-mime@4.2.2
+  - svelte@5.63.0
+  - vite@8.4.5

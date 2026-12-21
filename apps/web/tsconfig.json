@@ -1,0 +1,10 @@
+{
+	"extends": "$app/tsconfig",
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
+	"compilerOptions": {
+		"strict": true,
+		"allowImportingTsExtensions": true,
+		"noEmit": true
+	},
+	"include": ["src", "vite.config.ts", "cloudflare.config.ts", ".cloudflare/types"]
+}
