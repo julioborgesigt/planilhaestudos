@@ -33,7 +33,10 @@ export const createPlatformWorker = (mode: string) => {
 		env: {
 			APP_ENV: bindings.text(mode),
 			DEFAULT_TIMEZONE: bindings.text('America/Recife'),
-			DB: bindings.d1({ name: `pcpe-estudos-db${suffix}` }),
+			DB: bindings.d1({
+				name: `pcpe-estudos-db${suffix}`,
+				...(mode === 'development' ? { id: '00000000-0000-4000-8000-000000000001' } : {})
+			}),
 			CACHE_KV: bindings.kv(),
 			FILES_R2: bindings.r2({ name: `pcpe-estudos-files${suffix}` }),
 			AI: bindings.ai(),

@@ -12,6 +12,7 @@
 		"./db/relations": "./src/db/relations.ts",
 		"./db/batch": "./src/db/batch.ts",
 		"./db/seed": "./src/db/seed.ts",
+		"./db/migrate": "./src/db/migrate.ts",
 		"./domain": "./src/domain/index.ts"
 	},
 	"scripts": {
