@@ -1,44 +1,69 @@
-import { DurableObject, WorkerEntrypoint, WorkflowEntrypoint } from 'cloudflare:workers';
-import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
+import { WorkerEntrypoint } from 'cloudflare:workers';
 import type {
-	ImportWorkflowParams,
+	CebraspeAssertionItem,
 	PlatformQueueMessage,
-	WeeklyDigestWorkflowParams
+	PomodoroStateSnapshot
 } from '@planilhaestudos/shared/types';
+import { StudyCoachAgent } from './agents/study-coach.ts';
+import { handleScheduled, runDailyBackupSnapshot } from './crons/scheduler.ts';
+import { PomodoroTimerDO } from './durable-objects/pomodoro-timer.ts';
+import { handleInboundEmail } from './email/inbound.ts';
+import { handleQueueBatch } from './queues/consumer.ts';
+import { ImportSpreadsheetWorkflow } from './workflows/import-xlsx.ts';
+import { WeeklyDigestWorkflow } from './workflows/weekly-digest.ts';
 
-export class PomodoroTimerDO extends DurableObject<Env> {
-	async fetch(_request: Request): Promise<Response> {
-		return Response.json({ status: 'ok', object: 'PomodoroTimerDO' });
-	}
-}
-
-export class StudyCoachAgent extends DurableObject<Env> {
-	async fetch(_request: Request): Promise<Response> {
-		return Response.json({ status: 'ok', object: 'StudyCoachAgent' });
-	}
-}
-
-export class ImportSpreadsheetWorkflow extends WorkflowEntrypoint<Env, ImportWorkflowParams> {
-	async run(event: WorkflowEvent<ImportWorkflowParams>, step: WorkflowStep) {
-		return await step.do('init-import', async () => ({
-			jobId: event.payload.jobId,
-			status: 'initialized'
-		}));
-	}
-}
-
-export class WeeklyDigestWorkflow extends WorkflowEntrypoint<Env, WeeklyDigestWorkflowParams> {
-	async run(event: WorkflowEvent<WeeklyDigestWorkflowParams>, step: WorkflowStep) {
-		return await step.do('init-digest', async () => ({
-			planId: event.payload.planId,
-			status: 'initialized'
-		}));
-	}
-}
+export {
+	PomodoroTimerDO,
+	StudyCoachAgent,
+	ImportSpreadsheetWorkflow,
+	WeeklyDigestWorkflow
+};
 
 export default class PlatformService extends WorkerEntrypoint<Env> {
 	async ping(): Promise<{ ok: true; worker: string; env: string }> {
 		return { ok: true, worker: 'pcpe-platform', env: this.env.APP_ENV };
+	}
+
+	async getPomodoroState(planId: string): Promise<PomodoroStateSnapshot> {
+		const ns = (
+			this.ctx.exports as unknown as { PomodoroTimerDO: DurableObjectNamespace }
+		).PomodoroTimerDO;
+		const id = ns.idFromName(`plan:${planId}`);
+		const stub = ns.get(id);
+		const res = await stub.fetch(
+			new Request(`https://pomodoro.internal/state?planId=${encodeURIComponent(planId)}`)
+		);
+		return (await res.json()) as PomodoroStateSnapshot;
+	}
+
+	async generateCebraspeDrill(params: {
+		planId: string;
+		userId: string;
+		disciplineSlug: string;
+		topicLabel: string;
+		count?: number;
+	}): Promise<{ items: CebraspeAssertionItem[]; source: string }> {
+		const ns = (
+			this.ctx.exports as unknown as { StudyCoachAgent: DurableObjectNamespace }
+		).StudyCoachAgent;
+		const id = ns.idFromName(`coach:${params.planId}`);
+		const stub = ns.get(id);
+		const res = await stub.fetch(
+			new Request('https://coach.internal/drill', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(params)
+			})
+		);
+		return (await res.json()) as { items: CebraspeAssertionItem[]; source: string };
+	}
+
+	async triggerBackupSnapshot(): Promise<{
+		r2Key: string;
+		tablesExported: number;
+		sizeBytes: number;
+	}> {
+		return await runDailyBackupSnapshot(this.env);
 	}
 
 	override async fetch(request: Request): Promise<Response> {
@@ -49,17 +74,15 @@ export default class PlatformService extends WorkerEntrypoint<Env> {
 		return new Response('PCPE Platform Worker RPC Service', { status: 200 });
 	}
 
-	override async scheduled(_controller: ScheduledController): Promise<void> {
-		// Implementado em T-10
+	override async scheduled(controller: ScheduledController): Promise<void> {
+		await handleScheduled(controller, this.env);
 	}
 
 	override async queue(batch: MessageBatch<PlatformQueueMessage>): Promise<void> {
-		for (const msg of batch.messages) {
-			msg.ack();
-		}
+		await handleQueueBatch(batch, this.env);
 	}
 
-	override async email(_message: ForwardableEmailMessage): Promise<void> {
-		// Implementado em T-11
+	override async email(message: ForwardableEmailMessage): Promise<void> {
+		await handleInboundEmail(message, this.env);
 	}
 }

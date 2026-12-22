@@ -1,0 +1,442 @@
+<script lang="ts">
+	import { invalidateAll } from '$app/navigation';
+	import { Download, FileSpreadsheet, ListChecks, Mail, Plus, Repeat, Settings2, Upload } from '@lucide/svelte';
+	import { formatHoursDecimalPtBr, formatPercentPtBr } from '@planilhaestudos/shared/domain';
+	import type { PageData } from './$types';
+	import {
+		createPlanCommand,
+		toggleEditalTopicCommand,
+		updateDisciplineWeightCommand
+	} from '$lib/remote/plan.remote';
+
+	let { data }: { data: PageData } = $props();
+
+	let activeTab = $state<'pesos' | 'ciclos' | 'edital' | 'io'>('pesos');
+	let selectedEditalDiscId = $state('');
+	let newPlanName = $state('Operação Delegado PCPE — Novo Ciclo 84 Dias');
+	let newPlanStart = $state('2026-12-20');
+	let ioMessage = $state('');
+	let importing = $state(false);
+
+	$effect(() => {
+		if (!selectedEditalDiscId && data.disciplineRows.length > 0) {
+			selectedEditalDiscId = data.disciplineRows[0].id ?? '';
+		}
+	});
+
+	let filteredTopics = $derived(
+		data.topics.filter((t) => !selectedEditalDiscId || t.disciplineId === selectedEditalDiscId)
+	);
+
+	async function saveWeight(ev: Event, disciplineId: string) {
+		const tr = (ev.currentTarget as HTMLElement).closest('tr');
+		if (!tr) return;
+		const q = Number((tr.querySelector('[data-f="q"]') as HTMLInputElement).value);
+		const h = Number((tr.querySelector('[data-f="h"]') as HTMLInputElement).value);
+		await updateDisciplineWeightCommand({
+			disciplineId,
+			examQuestions: q,
+			hoursPerCycle: h
+		});
+		await invalidateAll();
+	}
+
+	async function toggleTopic(
+		topicId: string,
+		field: 'theoryCompleted' | 'leiSecaCompleted' | 'jurisCompleted' | 'questionsCompleted',
+		current: boolean
+	) {
+		await toggleEditalTopicCommand({ topicId, field, value: !current });
+		await invalidateAll();
+	}
+
+	async function handleXlsxImport(ev: SubmitEvent) {
+		ev.preventDefault();
+		const form = ev.currentTarget as HTMLFormElement;
+		const fd = new FormData(form);
+		importing = true;
+		ioMessage = '';
+		try {
+			const res = await fetch('/api/plan/io', { method: 'POST', body: fd });
+			const json = (await res.json()) as {
+				ok?: boolean;
+				jobId?: string;
+				workflowInstanceId?: string | null;
+				error?: string;
+			};
+			if (!res.ok) throw new Error(json.error || 'Erro ao importar planilha.');
+			ioMessage = `Arquivo salvo no Cloudflare R2! Job #${json.jobId} iniciado via Cloudflare Workflow (${json.workflowInstanceId ?? 'fila local'}).`;
+			await invalidateAll();
+		} catch (e) {
+			ioMessage = e instanceof Error ? e.message : 'Falha na importação.';
+		} finally {
+			importing = false;
+		}
+	}
+
+	async function handleCreateNewPlan(ev: SubmitEvent) {
+		ev.preventDefault();
+		await createPlanCommand({
+			name: newPlanName,
+			startDate: newPlanStart,
+			timezone: 'America/Recife',
+			includeExampleSessions: false
+		});
+		await invalidateAll();
+	}
+</script>
+
+<svelte:head>
+	<title>Ciclos, Pesos, Edital Verticalizado &amp; .xlsx — Operação PCPE</title>
+</svelte:head>
+
+<div class="space-y-5">
+	<header class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+		<div class="flex flex-wrap items-center justify-between gap-4">
+			<div>
+				<div class="flex items-center gap-2 text-navy-800 dark:text-amber-400">
+					<Settings2 class="h-4 w-4" />
+					<span class="text-xs font-extrabold uppercase">
+						Abas 2 &amp; 18 — Configuração do Plano + Cloudflare R2 / Workflows
+					</span>
+				</div>
+				<h1 class="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">
+					Distribuição de Pesos, Dois Ciclos Paralelos e Edital Verticalizado (205 Tópicos)
+				</h1>
+			</div>
+
+			<div class="flex flex-wrap gap-1.5 rounded-xl bg-slate-100 p-1 text-xs font-bold dark:bg-slate-800">
+				<button
+					type="button"
+					onclick={() => (activeTab = 'pesos')}
+					class="rounded-lg px-3 py-1.5 {activeTab === 'pesos'
+						? 'bg-navy-800 text-white dark:bg-amber-500 dark:text-navy-950'
+						: 'text-slate-600 dark:text-slate-300'}"
+				>
+					Pesos &amp; Metas
+				</button>
+				<button
+					type="button"
+					onclick={() => (activeTab = 'ciclos')}
+					class="rounded-lg px-3 py-1.5 {activeTab === 'ciclos'
+						? 'bg-navy-800 text-white dark:bg-amber-500 dark:text-navy-950'
+						: 'text-slate-600 dark:text-slate-300'}"
+				>
+					Ciclos A &amp; B
+				</button>
+				<button
+					type="button"
+					onclick={() => (activeTab = 'edital')}
+					class="rounded-lg px-3 py-1.5 {activeTab === 'edital'
+						? 'bg-navy-800 text-white dark:bg-amber-500 dark:text-navy-950'
+						: 'text-slate-600 dark:text-slate-300'}"
+				>
+					Edital (205)
+				</button>
+				<button
+					type="button"
+					onclick={() => (activeTab = 'io')}
+					class="rounded-lg px-3 py-1.5 {activeTab === 'io'
+						? 'bg-navy-800 text-white dark:bg-amber-500 dark:text-navy-950'
+						: 'text-slate-600 dark:text-slate-300'}"
+				>
+					Import/Export .xlsx &amp; E-mail
+				</button>
+			</div>
+		</div>
+	</header>
+
+	{#if activeTab === 'pesos'}
+		<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+			<div class="overflow-x-auto">
+				<table class="w-full text-left text-xs">
+					<thead class="bg-navy-800 text-[11px] font-bold text-white uppercase dark:bg-slate-800">
+						<tr>
+							<th class="px-4 py-3">Disciplina</th>
+							<th class="px-3 py-3">Grupo (Ciclo)</th>
+							<th class="px-3 py-3 text-right">Questões na Prova</th>
+							<th class="px-3 py-3 text-right">Peso (%)</th>
+							<th class="px-3 py-3 text-right">Horas por Ciclo</th>
+							<th class="px-3 py-3 text-right">Meta Total (Líquidas)</th>
+							<th class="px-3 py-3 text-right">Ciclos Previstos</th>
+							<th class="px-3 py-3"></th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+						{#each data.disciplineRows as d (d.slug)}
+							<tr>
+								<td class="px-4 py-2.5 font-bold">{d.name}</td>
+								<td class="px-3 py-2.5">
+									{d.group === 'nucleo_duro' ? 'Grupo I - Núcleo Duro' : 'Grupo II - Complementares'}
+								</td>
+								<td class="px-3 py-2.5 text-right">
+									<input
+										type="number"
+										data-f="q"
+										min="1"
+										max="100"
+										value={d.examQuestions}
+										class="tabular-nums w-16 rounded border border-slate-300 px-2 py-1 text-right font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+									/>
+								</td>
+								<td class="tabular-nums px-3 py-2.5 text-right font-mono">
+									{formatPercentPtBr(d.examWeight, 1)}
+								</td>
+								<td class="px-3 py-2.5 text-right">
+									<input
+										type="number"
+										data-f="h"
+										min="0.5"
+										max="10"
+										step="0.5"
+										value={d.hoursPerCycle}
+										class="tabular-nums w-16 rounded border border-slate-300 px-2 py-1 text-right font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+									/>
+								</td>
+								<td class="tabular-nums px-3 py-2.5 text-right font-mono font-bold text-navy-800 dark:text-amber-400">
+									{formatHoursDecimalPtBr(d.targetNetHours, 1)}h
+								</td>
+								<td class="tabular-nums px-3 py-2.5 text-right font-mono">
+									{formatHoursDecimalPtBr(d.predictedCycles, 1)}
+								</td>
+								<td class="px-3 py-2.5 text-right">
+									{#if d.id}
+										<button
+											type="button"
+											onclick={(ev) => saveWeight(ev, d.id!)}
+											class="rounded bg-navy-800 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-navy-700 dark:bg-emerald-600"
+										>
+											Recalcular
+										</button>
+									{/if}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{:else if activeTab === 'ciclos'}
+		<div class="grid gap-6 lg:grid-cols-2">
+			{#each data.cycles as cycle (cycle.id)}
+				<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+					<div class="mb-3 flex items-center justify-between">
+						<div class="flex items-center gap-2">
+							<Repeat class="h-4 w-4 text-navy-800 dark:text-amber-400" />
+							<h2 class="text-sm font-extrabold text-navy-800 uppercase dark:text-white">
+								{cycle.title}
+							</h2>
+						</div>
+						<span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-bold dark:bg-slate-800">
+							Cursor Atual: Slot #{cycle.currentSlotOrder} · Giros: {cycle.completedLoops}
+						</span>
+					</div>
+
+					<div class="divide-y divide-slate-100 dark:divide-slate-800">
+						{#each cycle.slots as slot (slot.id)}
+							<div
+								class="flex items-center justify-between py-2.5 text-xs {slot.slotOrder ===
+								cycle.currentSlotOrder
+									? 'rounded-lg bg-amber-50 px-2 font-bold dark:bg-amber-950/40'
+									: ''}"
+							>
+								<div>
+									<span class="mr-2 font-mono text-slate-400">#{slot.slotOrder}</span>
+									<span class="font-semibold text-slate-800 dark:text-slate-100">
+										{slot.discipline?.name ?? 'Disciplina'}
+									</span>
+									<div class="ml-6 text-[11px] text-slate-500">{slot.suggestedFocus}</div>
+								</div>
+								<span class="tabular-nums font-mono font-bold text-navy-800 dark:text-amber-400">
+									{formatHoursDecimalPtBr(slot.durationMinutes / 60, 1)}h
+								</span>
+							</div>
+						{/each}
+					</div>
+				</section>
+			{/each}
+		</div>
+	{:else if activeTab === 'edital'}
+		<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+			<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+				<div class="flex items-center gap-2">
+					<ListChecks class="h-4 w-4 text-navy-800 dark:text-amber-400" />
+					<h2 class="text-sm font-extrabold text-navy-800 uppercase dark:text-white">
+						Aba 18 — Edital Verticalizado Interativo ({filteredTopics.length} tópicos nesta disciplina)
+					</h2>
+				</div>
+				<select
+					bind:value={selectedEditalDiscId}
+					class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+				>
+					{#each data.disciplineRows as d (d.id)}
+						<option value={d.id}>{d.name}</option>
+					{/each}
+				</select>
+			</div>
+
+			<div class="overflow-x-auto">
+				<table class="w-full text-left text-xs">
+					<thead class="bg-slate-100 text-[11px] font-bold text-slate-700 uppercase dark:bg-slate-800 dark:text-slate-200">
+						<tr>
+							<th class="px-3 py-2.5">Tópico do Edital CEBRASPE</th>
+							<th class="px-2 py-2.5 text-center">Teoria</th>
+							<th class="px-2 py-2.5 text-center">Lei Seca</th>
+							<th class="px-2 py-2.5 text-center">Juris</th>
+							<th class="px-2 py-2.5 text-center">Questões</th>
+							<th class="px-3 py-2.5 text-right">Desempenho</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+						{#each filteredTopics as tp (tp.id)}
+							<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+								<td class="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-100">{tp.label}</td>
+								<td class="px-2 py-2.5 text-center">
+									<input
+										type="checkbox"
+										checked={tp.theoryCompleted}
+										onchange={() => toggleTopic(tp.id, 'theoryCompleted', tp.theoryCompleted)}
+									/>
+								</td>
+								<td class="px-2 py-2.5 text-center">
+									<input
+										type="checkbox"
+										checked={tp.leiSecaCompleted}
+										onchange={() => toggleTopic(tp.id, 'leiSecaCompleted', tp.leiSecaCompleted)}
+									/>
+								</td>
+								<td class="px-2 py-2.5 text-center">
+									<input
+										type="checkbox"
+										checked={tp.jurisCompleted}
+										onchange={() => toggleTopic(tp.id, 'jurisCompleted', tp.jurisCompleted)}
+									/>
+								</td>
+								<td class="px-2 py-2.5 text-center">
+									<input
+										type="checkbox"
+										checked={tp.questionsCompleted}
+										onchange={() => toggleTopic(tp.id, 'questionsCompleted', tp.questionsCompleted)}
+									/>
+								</td>
+								<td class="tabular-nums px-3 py-2.5 text-right font-mono text-slate-500">
+									{#if tp.questionsResolved > 0}
+										{tp.questionsCorrect}/{tp.questionsResolved} ({formatPercentPtBr(tp.accuracy, 0)})
+									{:else}
+										{tp.blocksStudied > 0 ? `${tp.blocksStudied} bloco(s)` : '—'}
+									{/if}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{:else}
+		<div class="grid gap-6 lg:grid-cols-2">
+			<!-- Import / Export .xlsx via Cloudflare R2 & Workflows -->
+			<section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+				<div class="flex items-center gap-2 text-navy-800 dark:text-amber-400">
+					<FileSpreadsheet class="h-4 w-4" />
+					<h2 class="text-sm font-extrabold uppercase">Importar / Exportar Planilha Excel (.xlsx)</h2>
+				</div>
+
+				<p class="text-xs text-slate-600 dark:text-slate-300">
+					Exporte a qualquer momento seus 84 dias, 496 blocos e cadernos para um arquivo <code>.xlsx</code> OpenXML armazenado no <strong>Cloudflare R2</strong>, ou importe uma planilha preenchida via <strong>Cloudflare Workflows</strong>.
+				</p>
+
+				<div class="flex flex-wrap gap-2.5">
+					<a
+						href="/api/plan/io?planId={data.plan.id}&format=xlsx"
+						class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500"
+					>
+						<Download class="h-4 w-4" />
+						Baixar Planilha .xlsx Atualizada
+					</a>
+				</div>
+
+				<form onsubmit={handleXlsxImport} class="space-y-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+					<label class="block text-xs font-bold text-slate-700 dark:text-slate-200">
+						Importar Planilha .xlsx Preenchida (R2 + ImportSpreadsheetWorkflow)
+					</label>
+					<input
+						type="text"
+						name="planName"
+						placeholder="Nome opcional para o plano importado"
+						class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+					/>
+					<div class="flex items-center gap-2">
+						<input
+							type="file"
+							name="file"
+							accept=".xlsx"
+							required
+							class="flex-1 text-xs"
+						/>
+						<button
+							type="submit"
+							disabled={importing}
+							class="inline-flex items-center gap-1.5 rounded-lg bg-navy-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-navy-700 dark:bg-amber-600"
+						>
+							<Upload class="h-3.5 w-3.5" />
+							{importing ? 'Importando...' : 'Importar .xlsx'}
+						</button>
+					</div>
+				</form>
+
+				{#if ioMessage}
+					<div class="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+						{ioMessage}
+					</div>
+				{/if}
+			</section>
+
+			<!-- Novo Plano & Captura de Informativos via Cloudflare Email Routing -->
+			<section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+				<div class="flex items-center gap-2 text-navy-800 dark:text-amber-400">
+					<Plus class="h-4 w-4" />
+					<h2 class="text-sm font-extrabold uppercase">Gerar Novo Plano 84 Dias (Datas Customizadas)</h2>
+				</div>
+				<form onsubmit={handleCreateNewPlan} class="space-y-3">
+					<div>
+						<label class="mb-1 block text-xs font-semibold">Nome do Novo Plano</label>
+						<input
+							type="text"
+							bind:value={newPlanName}
+							required
+							class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+						/>
+					</div>
+					<div>
+						<label class="mb-1 block text-xs font-semibold">Data Inicial (recalcula os 84 dias e modelos automaticamente)</label>
+						<input
+							type="date"
+							bind:value={newPlanStart}
+							required
+							class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+						/>
+					</div>
+					<button
+						type="submit"
+						class="rounded-xl bg-navy-800 px-4 py-2 text-xs font-bold text-white hover:bg-navy-700 dark:bg-amber-600"
+					>
+						Clonar Template PCPE com Nova Data
+					</button>
+				</form>
+
+				<div class="border-t border-slate-100 pt-4 dark:border-slate-800">
+					<div class="flex items-center gap-2 text-navy-800 dark:text-amber-400">
+						<Mail class="h-4 w-4" />
+						<h3 class="text-xs font-extrabold uppercase">Captura via Cloudflare Email Routing</h3>
+					</div>
+					<p class="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
+						Encaminhe informativos do STF/STJ por e-mail diretamente para qualquer caderno usando seu token privado:
+					</p>
+					<code class="mt-2 block rounded-lg bg-slate-100 px-3 py-2 font-mono text-[11px] text-navy-900 dark:bg-slate-800 dark:text-amber-300">
+						caderno+{data.userTokens.inboundNotebookToken ?? 'token'}+direito-penal@estudos-pcpe.app
+					</code>
+				</div>
+			</section>
+		</div>
+	{/if}
+</div>

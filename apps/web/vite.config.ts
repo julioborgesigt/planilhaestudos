@@ -7,6 +7,9 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		sveltekit({
+			alias: {
+				$lib: 'src/lib'
+			},
 			adapter: adapter({
 				persistState: { path: '../../.cloudflare/state' },
 				remoteBindings: Boolean(process.env.CLOUDFLARE_API_TOKEN),

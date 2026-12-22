@@ -1,0 +1,116 @@
+name: CI & Cloudflare Edge Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Parity Tests & Cloudflare Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Cloudflare types & run static typechecks (TS7 + svelte-check)
+        env:
+          BETTER_AUTH_SECRET: ci-test-secret-minimum-32-characters-long
+          TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+        run: pnpm typecheck
+
+      - name: Run Excel v41 parity & workerd integration tests
+        env:
+          BETTER_AUTH_SECRET: ci-test-secret-minimum-32-characters-long
+          TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+        run: pnpm test
+
+      - name: Build Cloudflare Workers (Build Output v1)
+        env:
+          BETTER_AUTH_SECRET: ci-test-secret-minimum-32-characters-long
+          TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+        run: pnpm build
+
+      - name: Upload prebuilt workers/platform artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cf-output-platform
+          path: workers/platform/.cloudflare/output
+
+      - name: Upload prebuilt apps/web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cf-output-web
+          path: apps/web/.cloudflare/output
+
+  deploy:
+    name: Deploy to Cloudflare Workers (cf CLI)
+    needs: [verify]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_CF_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download prebuilt platform artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cf-output-platform
+          path: workers/platform/.cloudflare/output
+
+      - name: Download prebuilt web artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cf-output-web
+          path: apps/web/.cloudflare/output
+
+      - name: Deploy pcpe-platform Worker (DOs, Workflows, Queues, Crons, D1, KV, R2)
+        working-directory: workers/platform
+        run: npx cf deploy --prebuilt
+
+      - name: Apply Drizzle D1 SQL Migrations
+        run: |
+          DB_ID=$(npx cf d1 list | jq -r '.[] | select(.name=="pcpe-estudos-db") | .uuid')
+          if [ -n "$DB_ID" ] && [ "$DB_ID" != "null" ]; then
+            npx cf d1 migrations apply "$DB_ID" --dir packages/shared/drizzle
+          fi
+
+      - name: Deploy pcpe-web SvelteKit 3 Worker + Static Assets
+        working-directory: apps/web
+        run: npx cf deploy --prebuilt
