@@ -1,0 +1,47 @@
+name: Deploy Cloudflare (manual, completo)
+
+# Actions -> "Deploy Cloudflare (manual, completo)" -> Run workflow
+# Cria os recursos, faz build, migrations e deploy usando ./deploy.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Ambiente'
+        type: choice
+        options: [production, staging]
+        default: production
+      dry_run:
+        description: 'Dry-run (só imprime os comandos)'
+        type: boolean
+        default: false
+      set_secrets:
+        description: 'Cadastrar/trocar secrets (marque só no 1º deploy)'
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: 'pnpm'
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          SKIP_SECRETS: ${{ inputs.set_secrets && '0' || '1' }}
+        run: ./deploy.sh ${{ inputs.environment }}
