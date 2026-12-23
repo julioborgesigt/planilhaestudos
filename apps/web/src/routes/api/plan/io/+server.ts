@@ -54,7 +54,23 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	const { db } = await getDbContext(locals.d1Bookmark);
 	const plan = await assertPlanOwnership(db, locals.user.id, planId);
 
-	const [disciplines, days, blocks, notebooks] = await Promise.all([
+	if (format === 'backups') {
+		try {
+			const listed = await env.FILES_R2.list({ prefix: 'backups/', limit: 30 });
+			const items = listed.objects
+				.map((o) => ({
+					key: o.key,
+					size: o.size,
+					uploaded: o.uploaded.toISOString()
+				}))
+				.sort((a, b) => b.uploaded.localeCompare(a.uploaded));
+			return Response.json({ items });
+		} catch {
+			return Response.json({ items: [] });
+		}
+	}
+
+	const [disciplines, days, blocks, notebooks, topics] = await Promise.all([
 		db
 			.select()
 			.from(schema.planDisciplines)
@@ -74,10 +90,16 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 			.select()
 			.from(schema.notebookEntries)
 			.where(eq(schema.notebookEntries.planId, planId))
-			.orderBy(asc(schema.notebookEntries.studyDate))
+			.orderBy(asc(schema.notebookEntries.studyDate)),
+		db
+			.select()
+			.from(schema.editalTopics)
+			.where(eq(schema.editalTopics.planId, planId))
+			.orderBy(asc(schema.editalTopics.sortOrder))
 	]);
 
 	const discMap = new Map(disciplines.map((d) => [d.id, d]));
+	const topicMap = new Map(topics.map((t) => [t.id, t]));
 
 	if (format === 'html-print') {
 		const sections = disciplines
@@ -114,20 +136,58 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		});
 	}
 
+	// Calcula métricas globais por disciplina respeitando a regra da planilha (disciplineId obrigatório)
+	const totalPlannedNet = days.reduce((s, d) => s + d.netTargetMinutes, 0) / 60;
+	const totalPlannedGross = days.reduce((s, d) => s + d.grossTargetMinutes, 0) / 60;
+	const countedBlocks = blocks.filter((b) => Boolean(b.disciplineId));
+	const totalStudiedNet = countedBlocks.reduce((s, b) => s + (b.minutesStudied ?? 0), 0) / 60;
+	const totalQuestions = blocks.reduce((s, b) => s + (b.questionsResolved ?? 0), 0);
+	const totalCorrect = blocks.reduce((s, b) => s + (b.questionsCorrect ?? 0), 0);
+	const totalExamQuestions = disciplines.reduce((s, d) => s + d.examQuestions, 0) || 1;
+	const totalCycleHours = disciplines.reduce((s, d) => s + d.hoursPerCycle, 0) || 1;
+
+	const dashboardRows: (string | number | null)[][] = [
+		[plan.name, `Banca ${plan.examBoard}`, `Fuso ${plan.timezone}`, `Pomodoro ${plan.pomodoroStudyMin}/${plan.pomodoroBreakMin}`],
+		['Período', `${plan.startDate} a ${plan.endDate}`, 'Dias', days.length],
+		['Horas Brutas Planejadas', Number(totalPlannedGross.toFixed(2)), 'Horas Líquidas Planejadas', Number(totalPlannedNet.toFixed(2))],
+		['Horas Líquidas Estudadas', Number(totalStudiedNet.toFixed(2)), '% Concluído', totalPlannedNet > 0 ? Number(((totalStudiedNet / totalPlannedNet) * 100).toFixed(2)) : 0],
+		['Questões Resolvidas', totalQuestions, 'Acertos', totalCorrect, '% Acerto Geral', totalQuestions > 0 ? Number(((totalCorrect / totalQuestions) * 100).toFixed(1)) : 0],
+		[],
+		['Disciplina', 'Grupo', 'Questões na Prova', 'Peso (%)', 'Horas/Ciclo', 'Meta Líq. (h)', 'Estudadas (h)', 'Resolvidas', 'Acertos', '% Acerto'],
+		...disciplines.map((d) => {
+			const dbBlocks = blocks.filter((b) => b.disciplineId === d.id);
+			const studied = dbBlocks.reduce((s, b) => s + (b.minutesStudied ?? 0), 0) / 60;
+			const q = dbBlocks.reduce((s, b) => s + (b.questionsResolved ?? 0), 0);
+			const c = dbBlocks.reduce((s, b) => s + (b.questionsCorrect ?? 0), 0);
+			return [
+				d.name,
+				d.group === 'nucleo_duro' ? 'Núcleo Duro' : 'Complementares',
+				d.examQuestions,
+				Number(((d.examQuestions / totalExamQuestions) * 100).toFixed(1)),
+				d.hoursPerCycle,
+				Number(((d.hoursPerCycle / totalCycleHours) * totalPlannedNet).toFixed(2)),
+				Number(studied.toFixed(2)),
+				q,
+				c,
+				q > 0 ? Number(((c / q) * 100).toFixed(1)) : 0
+			];
+		})
+	];
+
 	// Gera arquivo OpenXML .xlsx nativo em memória com fflate
-	const sheet1Rows: (string | number | null)[][] = [
+	const cronogramaRows: (string | number | null)[][] = [
 		['Dia #', 'Data', 'Dia da Semana', 'Tipo de Dia', 'Meta Bruta (h)', 'Meta Líquida (h)'],
 		...days.map((d) => [
 			d.dayNumber,
 			d.date,
 			d.weekdayName,
 			d.label,
-			d.grossTargetMinutes / 60,
-			d.netTargetMinutes / 60
+			Number((d.grossTargetMinutes / 60).toFixed(2)),
+			Number((d.netTargetMinutes / 60).toFixed(2))
 		])
 	];
 
-	const sheet2Rows: (string | number | null)[][] = [
+	const sessoesRows: (string | number | null)[][] = [
 		[
 			'Data',
 			'Bloco do Dia',
@@ -138,23 +198,31 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 			'Tempo Líquido (min)',
 			'Questões',
 			'Acertos',
-			'Assunto / Tópico'
+			'% Acerto',
+			'Assunto / Tópico',
+			'Observação / Revisão'
 		],
-		...blocks.map((b) => [
-			b.date,
-			b.title,
-			`${b.startTime} – ${b.endTime}`,
-			b.cycleKind ? CYCLE_LABELS[b.cycleKind] : '',
-			b.disciplineId ? (discMap.get(b.disciplineId)?.name ?? '') : '',
-			b.studyType ? STUDY_TYPE_LABELS[b.studyType] : '',
-			b.minutesStudied,
-			b.questionsResolved,
-			b.questionsCorrect,
-			b.topicFreeText ?? ''
-		])
+		...blocks.map((b) => {
+			const resolvedTopic = b.topicFreeText || (b.editalTopicId ? (topicMap.get(b.editalTopicId)?.label ?? '') : '');
+			const acc = b.questionsResolved && b.questionsResolved > 0 ? (b.questionsCorrect ?? 0) / b.questionsResolved : null;
+			return [
+				b.date,
+				b.title,
+				`${b.startTime} – ${b.endTime}`,
+				b.cycleKind ? CYCLE_LABELS[b.cycleKind] : '',
+				b.disciplineId ? (discMap.get(b.disciplineId)?.name ?? '') : '',
+				b.studyType ? STUDY_TYPE_LABELS[b.studyType] : '',
+				b.minutesStudied,
+				b.questionsResolved,
+				b.questionsCorrect,
+				acc !== null ? Number((acc * 100).toFixed(1)) : '',
+				resolvedTopic,
+				acc !== null && acc < plan.reviewThreshold ? 'Realizar mais questões do referido tema' : ''
+			];
+		})
 	];
 
-	const sheet3Rows: (string | number | null)[][] = [
+	const cadernosRows: (string | number | null)[][] = [
 		[
 			'Data',
 			'Disciplina',
@@ -177,6 +245,18 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		])
 	];
 
+	const editalRows: (string | number | null)[][] = [
+		['Disciplina', 'Tópico do Edital', 'Teoria', 'Lei Seca', 'Jurisprudência', 'Questões'],
+		...topics.map((t) => [
+			discMap.get(t.disciplineId)?.name ?? '',
+			t.label,
+			t.theoryCompleted ? 'Sim' : 'Não',
+			t.leiSecaCompleted ? 'Sim' : 'Não',
+			t.jurisCompleted ? 'Sim' : 'Não',
+			t.questionsCompleted ? 'Sim' : 'Não'
+		])
+	];
+
 	const files: Record<string, Uint8Array> = {
 		'[Content_Types].xml': strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -186,6 +266,8 @@ export const GET: RequestHandler = async ({ url, locals }) => {
   <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet5.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
 </Types>`),
 		'_rels/.rels': strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
@@ -194,9 +276,11 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		'xl/workbook.xml': strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
-    <sheet name="Cronograma Diario" sheetId="1" r:id="rId1"/>
-    <sheet name="Registro de Sessoes" sheetId="2" r:id="rId2"/>
-    <sheet name="Cadernos Consolidados" sheetId="3" r:id="rId3"/>
+    <sheet name="Dashboard" sheetId="1" r:id="rId1"/>
+    <sheet name="Cronograma Diario" sheetId="2" r:id="rId2"/>
+    <sheet name="Registro de Sessoes" sheetId="3" r:id="rId3"/>
+    <sheet name="Cadernos Consolidados" sheetId="4" r:id="rId4"/>
+    <sheet name="Edital Verticalizado" sheetId="5" r:id="rId5"/>
   </sheets>
 </workbook>`),
 		'xl/_rels/workbook.xml.rels': strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -204,10 +288,14 @@ export const GET: RequestHandler = async ({ url, locals }) => {
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
   <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/>
+  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet5.xml"/>
 </Relationships>`),
-		'xl/worksheets/sheet1.xml': strToU8(buildWorksheetXml(sheet1Rows)),
-		'xl/worksheets/sheet2.xml': strToU8(buildWorksheetXml(sheet2Rows)),
-		'xl/worksheets/sheet3.xml': strToU8(buildWorksheetXml(sheet3Rows))
+		'xl/worksheets/sheet1.xml': strToU8(buildWorksheetXml(dashboardRows)),
+		'xl/worksheets/sheet2.xml': strToU8(buildWorksheetXml(cronogramaRows)),
+		'xl/worksheets/sheet3.xml': strToU8(buildWorksheetXml(sessoesRows)),
+		'xl/worksheets/sheet4.xml': strToU8(buildWorksheetXml(cadernosRows)),
+		'xl/worksheets/sheet5.xml': strToU8(buildWorksheetXml(editalRows))
 	};
 
 	const zipped = zipSync(files, { level: 6 });

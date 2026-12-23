@@ -5,8 +5,11 @@
 	import type { PageData } from './$types';
 	import {
 		createPlanCommand,
+		resetCycleCursorCommand,
 		toggleEditalTopicCommand,
-		updateDisciplineWeightCommand
+		updateCycleSlotCommand,
+		updateDisciplineWeightCommand,
+		updatePlanSettingsCommand
 	} from '$lib/remote/plan.remote';
 
 	let { data }: { data: PageData } = $props();
@@ -17,12 +20,86 @@
 	let newPlanStart = $state('2026-12-20');
 	let ioMessage = $state('');
 	let importing = $state(false);
+	let settingsMessage = $state('');
+	let cycleMessage = $state('');
+
+	let pStudyMin = $state(45);
+	let pBreakMin = $state(15);
+	let pThresholdPct = $state(75);
+	let pTimezone = $state('America/Recife');
+	let settingsSyncedPlanId = $state('');
+
+	let r2Backups = $state<Array<{ key: string; size: number; uploaded: string }>>([]);
+	let backupsLoaded = $state(false);
 
 	$effect(() => {
 		if (!selectedEditalDiscId && data.disciplineRows.length > 0) {
 			selectedEditalDiscId = data.disciplineRows[0].id ?? '';
 		}
+		if (data.plan.id && settingsSyncedPlanId !== data.plan.id) {
+			settingsSyncedPlanId = data.plan.id;
+			pStudyMin = data.plan.pomodoroStudyMin;
+			pBreakMin = data.plan.pomodoroBreakMin;
+			pThresholdPct = Math.round(data.plan.reviewThreshold * 100);
+			pTimezone = data.plan.timezone;
+		}
+		if (activeTab === 'io' && !backupsLoaded) {
+			backupsLoaded = true;
+			void fetch(`/api/plan/io?planId=${encodeURIComponent(data.plan.id)}&format=backups`)
+				.then(
+					(r) =>
+						r.ok
+							? (r.json() as Promise<{ items?: Array<{ key: string; size: number; uploaded: string }> }>)
+							: null
+				)
+				.then((json) => {
+					if (json?.items) r2Backups = json.items;
+				})
+				.catch(() => {});
+		}
 	});
+
+	async function savePlanSettings(ev: SubmitEvent) {
+		ev.preventDefault();
+		settingsMessage = '';
+		try {
+			await updatePlanSettingsCommand({
+				planId: data.plan.id,
+				pomodoroStudyMin: Number(pStudyMin),
+				pomodoroBreakMin: Number(pBreakMin),
+				reviewThreshold: Number(pThresholdPct) / 100,
+				timezone: pTimezone.trim() || 'America/Recife'
+			});
+			settingsMessage = 'Parâmetros atualizados e metas líquidas dos 84 dias recalculadas!';
+			await invalidateAll();
+		} catch (e) {
+			settingsMessage = e instanceof Error ? e.message : 'Erro ao atualizar parâmetros.';
+		}
+	}
+
+	async function saveCycleSlot(ev: Event, slotId: string) {
+		const row = (ev.currentTarget as HTMLElement).closest('[data-slot-row]');
+		if (!row) return;
+		const focus = (row.querySelector('[data-sf="focus"]') as HTMLInputElement).value.trim();
+		const mins = Number((row.querySelector('[data-sf="mins"]') as HTMLInputElement).value);
+		try {
+			await updateCycleSlotCommand({ slotId, durationMinutes: mins, suggestedFocus: focus });
+			cycleMessage = 'Slot do ciclo atualizado!';
+			await invalidateAll();
+		} catch (e) {
+			cycleMessage = e instanceof Error ? e.message : 'Erro ao atualizar slot.';
+		}
+	}
+
+	async function resetCursor(cycleId: string) {
+		try {
+			await resetCycleCursorCommand({ cycleId, currentSlotOrder: 1 });
+			cycleMessage = 'Cursor reiniciado para o Slot #1!';
+			await invalidateAll();
+		} catch (e) {
+			cycleMessage = e instanceof Error ? e.message : 'Erro ao reiniciar cursor.';
+		}
+	}
 
 	let filteredTopics = $derived(
 		data.topics.filter((t) => !selectedEditalDiscId || t.disciplineId === selectedEditalDiscId)
@@ -216,40 +293,115 @@
 				</table>
 			</div>
 		</section>
+
+		<form
+			onsubmit={savePlanSettings}
+			class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+		>
+			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+				<h2 class="text-sm font-extrabold text-navy-800 uppercase dark:text-white">
+					Regime Pomodoro, Limiar de Revisão e Fuso Horário
+				</h2>
+				{#if settingsMessage}
+					<span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">{settingsMessage}</span>
+				{/if}
+			</div>
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-5">
+				<div>
+					<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="p-study">Foco (min)</label>
+					<input id="p-study" type="number" min="15" max="120" bind:value={pStudyMin} class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono dark:border-slate-700 dark:bg-slate-800" />
+				</div>
+				<div>
+					<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="p-break">Pausa (min)</label>
+					<input id="p-break" type="number" min="5" max="60" bind:value={pBreakMin} class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono dark:border-slate-700 dark:bg-slate-800" />
+				</div>
+				<div>
+					<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="p-thr">Alerta Revisão (%)</label>
+					<input id="p-thr" type="number" min="30" max="95" bind:value={pThresholdPct} class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono dark:border-slate-700 dark:bg-slate-800" />
+				</div>
+				<div>
+					<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="p-tz">Fuso (IANA)</label>
+					<input id="p-tz" type="text" bind:value={pTimezone} class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono dark:border-slate-700 dark:bg-slate-800" />
+				</div>
+				<div class="flex items-end">
+					<button type="submit" class="w-full rounded-lg bg-navy-800 px-3 py-2 text-xs font-bold text-white hover:bg-navy-700 dark:bg-amber-600">
+						Salvar e Recalcular
+					</button>
+				</div>
+			</div>
+		</form>
 	{:else if activeTab === 'ciclos'}
+		{#if cycleMessage}
+			<div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+				{cycleMessage}
+			</div>
+		{/if}
 		<div class="grid gap-6 lg:grid-cols-2">
 			{#each data.cycles as cycle (cycle.id)}
 				<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-					<div class="mb-3 flex items-center justify-between">
+					<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 						<div class="flex items-center gap-2">
 							<Repeat class="h-4 w-4 text-navy-800 dark:text-amber-400" />
 							<h2 class="text-sm font-extrabold text-navy-800 uppercase dark:text-white">
 								{cycle.title}
 							</h2>
 						</div>
-						<span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-bold dark:bg-slate-800">
-							Cursor Atual: Slot #{cycle.currentSlotOrder} · Giros: {cycle.completedLoops}
-						</span>
+						<div class="flex items-center gap-2">
+							<span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-bold dark:bg-slate-800">
+								Slot #{cycle.currentSlotOrder} · Giros: {cycle.completedLoops}
+							</span>
+							<button
+								type="button"
+								onclick={() => resetCursor(cycle.id)}
+								class="rounded border border-slate-300 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+							>
+								Reiniciar
+							</button>
+						</div>
 					</div>
 
 					<div class="divide-y divide-slate-100 dark:divide-slate-800">
 						{#each cycle.slots as slot (slot.id)}
 							<div
-								class="flex items-center justify-between py-2.5 text-xs {slot.slotOrder ===
+								data-slot-row
+								class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs {slot.slotOrder ===
 								cycle.currentSlotOrder
 									? 'rounded-lg bg-amber-50 px-2 font-bold dark:bg-amber-950/40'
 									: ''}"
 							>
-								<div>
-									<span class="mr-2 font-mono text-slate-400">#{slot.slotOrder}</span>
-									<span class="font-semibold text-slate-800 dark:text-slate-100">
-										{slot.discipline?.name ?? 'Disciplina'}
-									</span>
-									<div class="ml-6 text-[11px] text-slate-500">{slot.suggestedFocus}</div>
+								<div class="min-w-0 flex-1">
+									<div>
+										<span class="mr-2 font-mono text-slate-400">#{slot.slotOrder}</span>
+										<span class="font-semibold text-slate-800 dark:text-slate-100">
+											{slot.discipline?.name ?? 'Disciplina'}
+										</span>
+									</div>
+									<input
+										type="text"
+										data-sf="focus"
+										value={slot.suggestedFocus}
+										class="mt-1 w-full rounded border border-slate-200 bg-transparent px-2 py-0.5 text-[11px] text-slate-600 focus:border-navy-400 focus:bg-white dark:border-slate-700 dark:text-slate-300 dark:focus:bg-slate-800"
+									/>
 								</div>
-								<span class="tabular-nums font-mono font-bold text-navy-800 dark:text-amber-400">
-									{formatHoursDecimalPtBr(slot.durationMinutes / 60, 1)}h
-								</span>
+								<div class="flex items-center gap-1.5">
+									<input
+										type="number"
+										data-sf="mins"
+										min="15"
+										max="360"
+										step="15"
+										value={slot.durationMinutes}
+										class="tabular-nums w-14 rounded border border-slate-200 px-1.5 py-0.5 text-right font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+									/>
+									<span class="text-[10px] text-slate-400">m</span>
+									<button
+										type="button"
+										onclick={(ev) => saveCycleSlot(ev, slot.id)}
+										class="rounded bg-navy-800 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-navy-700 dark:bg-emerald-600"
+									>
+										OK
+									</button>
+								</div>
 							</div>
 						{/each}
 					</div>
@@ -430,12 +582,62 @@
 						<h3 class="text-xs font-extrabold uppercase">Captura via Cloudflare Email Routing</h3>
 					</div>
 					<p class="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
-						Encaminhe informativos do STF/STJ por e-mail diretamente para qualquer caderno usando seu token privado:
+						Encaminhe informativos do STF/STJ por e-mail diretamente para qualquer caderno (requer variável <code>EMAIL_DOMAIN</code> ativa no Cloudflare Email Routing):
 					</p>
 					<code class="mt-2 block rounded-lg bg-slate-100 px-3 py-2 font-mono text-[11px] text-navy-900 dark:bg-slate-800 dark:text-amber-300">
-						caderno+{data.userTokens.inboundNotebookToken ?? 'token'}+direito-penal@estudos-pcpe.app
+						caderno+{data.userTokens.inboundNotebookToken ?? 'token'}+direito-penal@&lt;SEU_EMAIL_DOMAIN&gt;
 					</code>
 				</div>
+			</section>
+		</div>
+
+		<div class="grid gap-6 lg:grid-cols-2">
+			<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+				<h3 class="text-xs font-extrabold tracking-wide text-navy-800 uppercase dark:text-amber-400">
+					Histórico de Importações / Exportações ({data.jobs.length})
+				</h3>
+				{#if data.jobs.length === 0}
+					<p class="mt-2 text-xs text-slate-500">Nenhum job registrado ainda.</p>
+				{:else}
+					<ul class="mt-3 divide-y divide-slate-100 text-xs dark:divide-slate-800">
+						{#each data.jobs as job (job.id)}
+							<li class="flex items-center justify-between gap-2 py-2">
+								<div>
+									<span class="font-bold">{job.kind}</span>
+									<span class="ml-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] dark:bg-slate-800">{job.status}</span>
+								</div>
+								{#if job.r2OutputKey}
+									<a href="/api/files/{job.r2OutputKey}" class="text-navy-700 hover:underline dark:text-amber-400">
+										Baixar
+									</a>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</section>
+
+			<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+				<h3 class="text-xs font-extrabold tracking-wide text-navy-800 uppercase dark:text-amber-400">
+					Backups Diários Automáticos no R2 ({r2Backups.length})
+				</h3>
+				{#if r2Backups.length === 0}
+					<p class="mt-2 text-xs text-slate-500">Snapshots diários (.json.gz) aparecem aqui após o primeiro Cron 00:00 Recife.</p>
+				{:else}
+					<ul class="mt-3 divide-y divide-slate-100 text-xs dark:divide-slate-800">
+						{#each r2Backups as bkp (bkp.key)}
+							<li class="flex items-center justify-between gap-2 py-2">
+								<span class="truncate font-mono text-[11px]">{bkp.key.replace('backups/', '')}</span>
+								<div class="flex shrink-0 items-center gap-2">
+									<span class="text-[10px] text-slate-400">{Math.max(1, Math.round(bkp.size / 1024))} KB</span>
+									<a href="/api/files/{bkp.key}" class="font-semibold text-navy-700 hover:underline dark:text-amber-400">
+										Baixar
+									</a>
+								</div>
+							</li>
+						{/each}
+					</ul>
+				{/if}
 			</section>
 		</div>
 	{/if}

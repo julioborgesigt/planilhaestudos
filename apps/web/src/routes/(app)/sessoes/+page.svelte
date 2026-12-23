@@ -16,9 +16,35 @@
 	let savingId = $state<string | null>(null);
 	let savedId = $state<string | null>(null);
 	let errorToast = $state('');
+	let draftCycles = $state<Record<string, CycleSelection | ''>>({});
+	let draftDisciplines = $state<Record<string, string>>({});
 
 	const cycleOptions: CycleSelection[] = ['nucleo_duro', 'complementares', 'simulado'];
 	const studyTypes = Object.keys(STUDY_TYPE_LABELS) as StudyTypeCode[];
+
+	function currentCycle(b: (typeof data.blocks)[number]): CycleSelection | null {
+		const v = draftCycles[b.id];
+		if (v === '') return null;
+		if (v) return v;
+		return b.cycleKind ?? null;
+	}
+
+	function currentDisciplineId(b: (typeof data.blocks)[number]): string | null {
+		const v = draftDisciplines[b.id];
+		if (v !== undefined) return v || null;
+		return b.disciplineId ?? null;
+	}
+
+	function disciplinesForCycle(cycle: CycleSelection | null) {
+		if (!cycle) return [];
+		if (cycle === 'simulado') return data.disciplines;
+		return data.disciplines.filter((d) => d.group === cycle);
+	}
+
+	function topicsForDiscipline(disciplineId: string | null) {
+		if (!disciplineId) return [];
+		return data.topics.filter((t) => t.disciplineId === disciplineId);
+	}
 
 	function applyFilter(week: number, disc: string, st: string) {
 		const params = new URLSearchParams();
@@ -214,7 +240,12 @@
 							<td class="px-2 py-2">
 								<select
 									data-field="cycleKind"
-									value={b.cycleKind ?? ''}
+									value={currentCycle(b) ?? ''}
+									onchange={(e) => {
+										const nextCycle = (e.currentTarget as HTMLSelectElement).value as CycleSelection | '';
+										draftCycles[b.id] = nextCycle;
+										if (!nextCycle) draftDisciplines[b.id] = '';
+									}}
 									class="w-32 rounded border border-slate-300 bg-white px-1.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
 								>
 									<option value="">—</option>
@@ -226,13 +257,17 @@
 							<td class="px-2 py-2">
 								<select
 									data-field="disciplineId"
-									value={b.disciplineId ?? ''}
-									class="w-40 rounded border px-1.5 py-1 text-xs {b.cycleKind && !b.disciplineId
+									value={currentDisciplineId(b) ?? ''}
+									disabled={!currentCycle(b)}
+									onchange={(e) => {
+										draftDisciplines[b.id] = (e.currentTarget as HTMLSelectElement).value;
+									}}
+									class="w-40 rounded border px-1.5 py-1 text-xs disabled:opacity-50 {currentCycle(b) && !currentDisciplineId(b)
 										? 'border-amber-400 bg-amber-50 dark:bg-amber-950/40'
 										: 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800'}"
 								>
 									<option value="">—</option>
-									{#each data.disciplines as d (d.id)}
+									{#each disciplinesForCycle(currentCycle(b)) as d (d.id)}
 										<option value={d.id}>{d.shortName}</option>
 									{/each}
 								</select>
@@ -241,7 +276,10 @@
 								<select
 									data-field="studyType"
 									value={b.studyType ?? ''}
-									class="w-36 rounded border border-slate-300 bg-white px-1.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
+									disabled={!currentCycle(b)}
+									class="w-36 rounded border px-1.5 py-1 text-xs disabled:opacity-50 {currentCycle(b) && !b.studyType
+										? 'border-amber-400 bg-amber-50 dark:bg-amber-950/40'
+										: 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800'}"
 								>
 									<option value="">—</option>
 									{#each studyTypes as st (st)}
@@ -287,10 +325,16 @@
 								<input
 									type="text"
 									data-field="topicText"
+									list="sessoes-topics-{b.id}"
 									value={b.resolvedTopicLabel}
 									placeholder="Tópico do edital ou livre..."
 									class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
 								/>
+								<datalist id="sessoes-topics-{b.id}">
+									{#each topicsForDiscipline(currentDisciplineId(b)) as tp (tp.id)}
+										<option value={tp.label}></option>
+									{/each}
+								</datalist>
 								{#if b.autoObservation}
 									<div class="mt-1 text-[10px] font-bold text-rose-600 dark:text-rose-400">
 										⚠ {b.autoObservation}

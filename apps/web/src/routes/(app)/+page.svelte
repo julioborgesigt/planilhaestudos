@@ -5,6 +5,7 @@
 		CheckCircle2,
 		Clock,
 		Flame,
+		ListChecks,
 		Target,
 		TrendingUp
 	} from '@lucide/svelte';
@@ -22,6 +23,11 @@
 	let { data }: { data: PageData } = $props();
 
 	let a = $derived(data.analytics);
+	let ec = $derived(data.editalCoverage);
+	let ps = $derived(data.paceStats);
+	let netFactor = $derived(
+		data.plan.pomodoroStudyMin / Math.max(1, data.plan.pomodoroStudyMin + data.plan.pomodoroBreakMin)
+	);
 </script>
 
 <svelte:head>
@@ -53,7 +59,7 @@
 						class="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/20 px-3.5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/30"
 					>
 						<AlertTriangle class="h-4 w-4 text-rose-300" />
-						{data.pendingRevisionsCount} Revisão(ões) Pendente(s) (&lt;75%)
+						{data.pendingRevisionsCount} Revisão(ões) Pendente(s) (&lt;{Math.round(data.plan.reviewThreshold * 100)}%)
 					</a>
 				{/if}
 				<a
@@ -86,7 +92,7 @@
 			<div class="tabular-nums mt-1.5 text-2xl font-extrabold text-navy-800 dark:text-white">
 				{a.preparationDays}
 			</div>
-			<span class="text-[11px] text-slate-400">12 semanas completas</span>
+			<span class="text-[11px] text-slate-400">{ps.daysRemaining} restantes</span>
 		</div>
 
 		<div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
@@ -96,7 +102,7 @@
 			<div class="tabular-nums mt-1.5 text-2xl font-extrabold text-navy-800 dark:text-white">
 				{formatHoursDecimalPtBr(a.plannedNetHours)}h
 			</div>
-			<span class="text-[11px] text-slate-400">{formatHoursDecimalPtBr(a.plannedGrossHours, 0)}h brutas (45/15)</span>
+			<span class="text-[11px] text-slate-400">{formatHoursDecimalPtBr(a.plannedGrossHours, 0)}h brutas ({data.plan.pomodoroStudyMin}/{data.plan.pomodoroBreakMin})</span>
 		</div>
 
 		<div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
@@ -149,6 +155,71 @@
 					accuracy={a.questionsResolved > 0 ? a.overallAccuracy : null}
 					band={a.overallAccuracyBand}
 				/>
+			</div>
+		</div>
+	</section>
+
+	<!-- Faixa de Ritmo (Streak / Projeção) e Cobertura dos 205 Tópicos do Edital -->
+	<section class="grid gap-4 lg:grid-cols-2">
+		<div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+			<div class="flex items-center justify-between">
+				<div class="flex items-center gap-2 text-navy-800 dark:text-amber-400">
+					<TrendingUp class="h-4 w-4" />
+					<h2 class="text-xs font-extrabold tracking-wide uppercase">Ritmo, Ofensiva &amp; Projeção</h2>
+				</div>
+				<span class="font-mono text-[11px] text-slate-400">Fim: {formatIsoToBrDate(data.plan.endDate)}</span>
+			</div>
+			<div class="mt-3 grid grid-cols-3 gap-3 text-center">
+				<div class="rounded-lg bg-slate-50 p-2.5 dark:bg-slate-800/60">
+					<div class="tabular-nums text-lg font-extrabold text-amber-600 dark:text-amber-400">{ps.currentStreakDays}d</div>
+					<div class="text-[10px] font-semibold text-slate-500 uppercase">Ofensiva</div>
+				</div>
+				<div class="rounded-lg bg-slate-50 p-2.5 dark:bg-slate-800/60">
+					<div class="tabular-nums text-lg font-extrabold text-navy-800 dark:text-white">{formatHoursDecimalPtBr(ps.avgDailyNetHoursLast7, 2)}h</div>
+					<div class="text-[10px] font-semibold text-slate-500 uppercase">Média / Dia Ativo</div>
+				</div>
+				<div class="rounded-lg bg-slate-50 p-2.5 dark:bg-slate-800/60">
+					<div class="tabular-nums text-lg font-extrabold {ps.projectedFinalNetHours >= a.plannedNetHours ? 'text-emerald-600 dark:text-emerald-400' : 'text-navy-800 dark:text-white'}">{formatHoursDecimalPtBr(ps.projectedFinalNetHours, 0)}h</div>
+					<div class="text-[10px] font-semibold text-slate-500 uppercase">Projeção Final</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+			<div class="flex items-center justify-between">
+				<div class="flex items-center gap-2 text-navy-800 dark:text-amber-400">
+					<ListChecks class="h-4 w-4" />
+					<h2 class="text-xs font-extrabold tracking-wide uppercase">Cobertura do Edital ({ec.total} tópicos)</h2>
+				</div>
+				<a href="/plano" class="text-[11px] font-bold text-navy-700 hover:underline dark:text-amber-400">
+					Abrir Checklist →
+				</a>
+			</div>
+			<div class="mt-3 grid grid-cols-4 gap-2 text-center text-xs">
+				<div class="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
+					<div class="tabular-nums font-mono font-extrabold text-navy-800 dark:text-white">{ec.theory}/{ec.total}</div>
+					<div class="text-[10px] text-slate-500">Teoria</div>
+				</div>
+				<div class="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
+					<div class="tabular-nums font-mono font-extrabold text-navy-800 dark:text-white">{ec.leiSeca}/{ec.total}</div>
+					<div class="text-[10px] text-slate-500">Lei Seca</div>
+				</div>
+				<div class="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
+					<div class="tabular-nums font-mono font-extrabold text-navy-800 dark:text-white">{ec.juris}/{ec.total}</div>
+					<div class="text-[10px] text-slate-500">Juris</div>
+				</div>
+				<div class="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
+					<div class="tabular-nums font-mono font-extrabold text-emerald-700 dark:text-emerald-400">{ec.questions}/{ec.total}</div>
+					<div class="text-[10px] text-slate-500">Questões</div>
+				</div>
+			</div>
+			<div class="mt-2.5 flex items-center gap-2">
+				<div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+					<div class="h-full rounded-full bg-emerald-600 dark:bg-amber-500" style="width: {Math.min(100, ec.overallRatio * 100)}%"></div>
+				</div>
+				<span class="tabular-nums font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">
+					{formatPercentPtBr(ec.overallRatio, 1)}
+				</span>
 			</div>
 		</div>
 	</section>
@@ -255,25 +326,27 @@
 			</div>
 		</section>
 
-		<!-- Quadro lateral: Regime Pomodoro 45/15 (Dashboard!K9:M20) -->
+		<!-- Quadro lateral: Regime Pomodoro dinâmico (Dashboard!K9:M20) -->
 		<aside class="space-y-4 xl:col-span-3">
 			<div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
 				<div class="flex items-center gap-2 text-navy-800 dark:text-amber-400">
 					<Clock class="h-4 w-4" />
-					<h3 class="text-xs font-extrabold tracking-wide uppercase">Regime Pomodoro (45/15)</h3>
+					<h3 class="text-xs font-extrabold tracking-wide uppercase">
+						Regime Pomodoro ({data.plan.pomodoroStudyMin}/{data.plan.pomodoroBreakMin})
+					</h3>
 				</div>
 				<div class="mt-3.5 space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
 					<div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
 						<div class="font-bold text-slate-800 dark:text-white">Seg a Sex (7h brutas):</div>
-						<div><strong>5,25h líquidas</strong> (5h15min) por dia em 5 blocos.</div>
+						<div><strong>{formatHoursDecimalPtBr(7 * netFactor, 2)}h líquidas</strong> por dia em 5 blocos.</div>
 					</div>
 					<div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
 						<div class="font-bold text-slate-800 dark:text-white">Sáb e Feriados (12h brutas):</div>
-						<div><strong>9,00h líquidas</strong> por dia (12 giros de 45/15 em 9 blocos).</div>
+						<div><strong>{formatHoursDecimalPtBr(12 * netFactor, 2)}h líquidas</strong> por dia em 9 blocos.</div>
 					</div>
 					<div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
 						<div class="font-bold text-slate-800 dark:text-white">Domingos (10h brutas):</div>
-						<div><strong>7,50h líquidas</strong> (7h30min) por dia + opção Simulado.</div>
+						<div><strong>{formatHoursDecimalPtBr(10 * netFactor, 2)}h líquidas</strong> por dia + opção Simulado.</div>
 					</div>
 					<div class="rounded-lg border border-navy-200 bg-navy-50/50 p-3 text-navy-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
 						<div class="font-bold">Total nos {a.preparationDays} dias:</div>

@@ -86,7 +86,7 @@
 				{:else}
 					{#each results as item (item.id)}
 						<a
-							href="/cadernos?disciplina={item.discipline?.slug ?? ''}"
+							href="/cadernos?disciplina={item.discipline?.slug ?? ''}&entry={encodeURIComponent(item.id)}"
 							onclick={onClose}
 							class="block px-4 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70"
 						>

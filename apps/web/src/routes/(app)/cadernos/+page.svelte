@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import {
 		BookMarked,
 		Check,
@@ -8,6 +9,7 @@
 		Paperclip,
 		Plus,
 		Printer,
+		Trash2,
 		Upload
 	} from '@lucide/svelte';
 	import {
@@ -18,7 +20,11 @@
 	} from '@planilhaestudos/shared/types';
 	import { formatIsoToBrDate } from '@planilhaestudos/shared/domain';
 	import type { PageData } from './$types';
-	import { saveNotebookEntryCommand } from '$lib/remote/notebooks.remote';
+	import {
+		deleteNotebookAttachmentCommand,
+		deleteNotebookEntryCommand,
+		saveNotebookEntryCommand
+	} from '$lib/remote/notebooks.remote';
 
 	let { data }: { data: PageData } = $props();
 
@@ -74,10 +80,41 @@
 	}
 
 	$effect(() => {
+		const requestedId = page.url.searchParams.get('entry');
+		if (requestedId && selectedEntryId !== requestedId) {
+			const match = data.entries.find((e) => e.id === requestedId);
+			if (match) {
+				selectEntry(match);
+				return;
+			}
+		}
 		if (data.entries.length > 0 && !selectedEntryId && formEntryId === undefined && !formTopic) {
 			selectEntry(data.entries[0]);
 		}
 	});
+
+	async function handleDeleteEntry() {
+		if (!formEntryId) return;
+		if (!confirm('Excluir esta anotação do caderno e seus anexos no R2?')) return;
+		try {
+			await deleteNotebookEntryCommand({ entryId: formEntryId });
+			startNewNote();
+			statusNotice = 'Anotação excluída e removida do índice Vectorize.';
+			await invalidateAll();
+		} catch (e) {
+			statusNotice = e instanceof Error ? e.message : 'Erro ao excluir anotação.';
+		}
+	}
+
+	async function handleDeleteAttachment(attachmentId: string) {
+		try {
+			await deleteNotebookAttachmentCommand({ attachmentId });
+			statusNotice = 'Anexo removido do Cloudflare R2.';
+			await invalidateAll();
+		} catch (e) {
+			statusNotice = e instanceof Error ? e.message : 'Erro ao remover anexo.';
+		}
+	}
 
 	async function handleSaveNote(ev: SubmitEvent) {
 		ev.preventDefault();
@@ -137,8 +174,58 @@
 		}
 	}
 
-	function toggleVoiceDictation() {
+	let mediaRecorder: MediaRecorder | null = null;
+	let audioChunks: Blob[] = [];
+
+	async function toggleVoiceDictation() {
 		if (typeof window === 'undefined') return;
+
+		// Se já está gravando via MediaRecorder (Workers AI Whisper), encerra e envia
+		if (mediaRecorder && mediaRecorder.state === 'recording') {
+			mediaRecorder.stop();
+			return;
+		}
+
+		// Tenta gravar via MediaRecorder → /api/voice/transcribe (Workers AI Whisper)
+		if (navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined') {
+			try {
+				const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+				audioChunks = [];
+				mediaRecorder = new MediaRecorder(stream);
+				recording = true;
+				statusNotice = 'Gravando áudio... clique novamente em "Parar e Transcrever" para enviar ao Workers AI Whisper.';
+				mediaRecorder.ondataavailable = (ev) => {
+					if (ev.data.size > 0) audioChunks.push(ev.data);
+				};
+				mediaRecorder.onstop = async () => {
+					recording = false;
+					stream.getTracks().forEach((t) => t.stop());
+					const blob = new Blob(audioChunks, { type: mediaRecorder?.mimeType || 'audio/webm' });
+					statusNotice = 'Transcrevendo com Workers AI Whisper...';
+					try {
+						const res = await fetch('/api/voice/transcribe', {
+							method: 'POST',
+							body: await blob.arrayBuffer()
+						});
+						const json = (await res.json()) as { ok?: boolean; text?: string; error?: string };
+						if (json.ok && json.text) {
+							formSummary = formSummary ? `${formSummary}\n${json.text}` : json.text;
+							statusNotice = 'Áudio transcrito via Workers AI Whisper!';
+						} else {
+							statusNotice = json.error || 'Não foi possível transcrever o áudio.';
+						}
+					} catch {
+						statusNotice = 'Erro ao enviar áudio para transcrição.';
+					}
+					mediaRecorder = null;
+				};
+				mediaRecorder.start();
+				return;
+			} catch {
+				// Cai para Web Speech API caso microfone/MediaRecorder falhe
+			}
+		}
+
 		const SpeechRec =
 			(window as unknown as { SpeechRecognition?: new () => SpeechRecognition; webkitSpeechRecognition?: new () => SpeechRecognition })
 				.SpeechRecognition ||
@@ -154,8 +241,7 @@
 		}
 
 		if (!SpeechRec) {
-			statusNotice =
-				'Ditado por voz disponível via endpoint /api/voice/transcribe (Workers AI Whisper) ou navegadores com Web Speech.';
+			statusNotice = 'Seu navegador não suporta gravação de voz.';
 			return;
 		}
 
@@ -438,7 +524,7 @@
 					{#if activeEntryAttachments.length > 0}
 						<ul class="mt-2 space-y-1 text-xs">
 							{#each activeEntryAttachments as att (att.id)}
-								<li>
+								<li class="flex items-center justify-between gap-2">
 									<a
 										href="/api/files/{att.r2Key}"
 										target="_blank"
@@ -448,6 +534,14 @@
 										<FileDown class="h-3.5 w-3.5" />
 										{att.fileName} ({Math.round(att.sizeBytes / 1024)} KB)
 									</a>
+									<button
+										type="button"
+										onclick={() => handleDeleteAttachment(att.id)}
+										class="rounded p-1 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60"
+										title="Excluir anexo do R2"
+									>
+										<Trash2 class="h-3.5 w-3.5" />
+									</button>
 								</li>
 							{/each}
 						</ul>
@@ -455,7 +549,19 @@
 				</div>
 			{/if}
 
-			<div class="flex justify-end">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				{#if formEntryId}
+					<button
+						type="button"
+						onclick={handleDeleteEntry}
+						class="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300"
+					>
+						<Trash2 class="h-3.5 w-3.5" />
+						Excluir Anotação
+					</button>
+				{:else}
+					<span></span>
+				{/if}
 				<button
 					type="submit"
 					disabled={saving}

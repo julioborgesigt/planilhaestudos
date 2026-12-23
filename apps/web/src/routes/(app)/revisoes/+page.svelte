@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { BrainCircuit, CheckCircle2, Send, Sparkles, XCircle } from '@lucide/svelte';
+	import { BookOpen, BrainCircuit, CheckCircle2, Send, Sparkles, XCircle } from '@lucide/svelte';
 	import type { CebraspeAssertionItem, StudyCoachMessage } from '@planilhaestudos/shared/types';
 	import { formatIsoToBrDate, formatPercentPtBr } from '@planilhaestudos/shared/domain';
 	import type { PageData } from './$types';
 	import { handleRevisionActionCommand } from '$lib/remote/revisions.remote';
+	import { appendDrillMistakesCommand } from '$lib/remote/notebooks.remote';
 
 	let { data }: { data: PageData } = $props();
 
@@ -15,9 +16,12 @@
 	let drillSource = $state('');
 	let userAnswers = $state<Record<string, 'C' | 'E'>>({});
 	let graded = $state(false);
+	let savingMistakes = $state(false);
+	let mistakesNotice = $state('');
 
 	// Chat Mentor IA Stateful (StudyCoachAgent DO)
 	let chatMessages = $state<StudyCoachMessage[]>([]);
+	let chatLoadedForPlan = $state('');
 	let chatInput = $state('');
 	let chatLoading = $state(false);
 
@@ -31,7 +35,51 @@
 				selectedDiscSlug = data.pendingItems[0].discipline.slug;
 			}
 		}
+		if (data.plan.id && chatLoadedForPlan !== data.plan.id) {
+			chatLoadedForPlan = data.plan.id;
+			void fetch(`/api/coach/${encodeURIComponent(data.plan.id)}`)
+				.then((r) => (r.ok ? (r.json() as Promise<{ messages?: StudyCoachMessage[] }>) : null))
+				.then((json) => {
+					if (json?.messages && json.messages.length > 0) {
+						chatMessages = json.messages;
+					}
+				})
+				.catch(() => {
+					// Silencioso
+				});
+		}
 	});
+
+	async function sendMistakesToNotebook() {
+		const wrongItems = drillItems.filter((item) => userAnswers[item.id] && userAnswers[item.id] !== item.answer);
+		if (wrongItems.length === 0) {
+			mistakesNotice = 'Nenhum item errado para enviar ao caderno!';
+			return;
+		}
+		savingMistakes = true;
+		mistakesNotice = '';
+		try {
+			const notesText = wrongItems
+				.map(
+					(i) =>
+						`[Erro Simulador CEBRASPE] ${i.statement}\nGabarito: ${i.answer === 'C' ? 'CERTO' : 'ERRADO'} — ${i.explanation}${i.legalBasis ? ` (${i.legalBasis})` : ''}`
+				)
+				.join('\n\n');
+			const res = await appendDrillMistakesCommand({
+				planId: data.plan.id,
+				disciplineSlug: selectedDiscSlug,
+				topicLabel: drillTopic || 'Revisão CEBRASPE',
+				notesText
+			});
+			mistakesNotice = res.created
+				? `Novo caderno criado com ${wrongItems.length} erro(s) e marcado como "Em revisão".`
+				: `${wrongItems.length} erro(s) adicionado(s) às Dúvidas do caderno existente!`;
+		} catch (e) {
+			mistakesNotice = e instanceof Error ? e.message : 'Falha ao enviar erros para o caderno.';
+		} finally {
+			savingMistakes = false;
+		}
+	}
 
 	let cebraspeScore = $derived.by(() => {
 		let correct = 0;
@@ -240,7 +288,6 @@
 				{#if drillItems.length > 0}
 					<div class="mt-4 space-y-3">
 						{#each drillItems as item (item.id)}
-							{@const userAns = userAnswers[item.id]}
 							<div class="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/50">
 								<p class="leading-relaxed font-medium text-slate-800 dark:text-slate-100">
 									<strong>{item.number}.</strong> {item.statement}
@@ -249,7 +296,7 @@
 									<button
 										type="button"
 										onclick={() => (userAnswers[item.id] = 'C')}
-										class="rounded-md border px-3 py-1 font-bold transition {userAns === 'C'
+										class="rounded-md border px-3 py-1 font-bold transition {userAnswers[item.id] === 'C'
 											? 'border-emerald-600 bg-emerald-600 text-white'
 											: 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'}"
 									>
@@ -258,13 +305,13 @@
 									<button
 										type="button"
 										onclick={() => (userAnswers[item.id] = 'E')}
-										class="rounded-md border px-3 py-1 font-bold transition {userAns === 'E'
+										class="rounded-md border px-3 py-1 font-bold transition {userAnswers[item.id] === 'E'
 											? 'border-rose-600 bg-rose-600 text-white'
 											: 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'}"
 									>
 										ERRADO
 									</button>
-									{#if userAns}
+									{#if userAnswers[item.id]}
 										<button
 											type="button"
 											onclick={() => {
@@ -281,13 +328,13 @@
 
 								{#if graded}
 									<div
-										class="mt-3 rounded border p-2.5 {userAns === item.answer
+										class="mt-3 rounded border p-2.5 {userAnswers[item.id] === item.answer
 											? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
 											: 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200'}"
 									>
 										<div class="font-bold">
 											Gabarito Oficial: {item.answer === 'C' ? 'CERTO' : 'ERRADO'}
-											{#if !userAns}(Em branco: 0 pt){:else if userAns === item.answer}(+1 pt líquido){:else}(-1 pt líquido CEBRASPE){/if}
+											{#if !userAnswers[item.id]}(Em branco: 0 pt){:else if userAnswers[item.id] === item.answer}(+1 pt líquido){:else}(-1 pt líquido CEBRASPE){/if}
 										</div>
 										<p class="mt-1">{item.explanation}</p>
 										{#if item.legalBasis}
@@ -299,13 +346,26 @@
 						{/each}
 
 						<div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-							<button
-								type="button"
-								onclick={() => (graded = true)}
-								class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500"
-							>
-								Corrigir pelo Critério CEBRASPE (1 Errada Anula 1 Certa)
-							</button>
+							<div class="flex flex-wrap items-center gap-2">
+								<button
+									type="button"
+									onclick={() => (graded = true)}
+									class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+								>
+									Corrigir pelo Critério CEBRASPE (1 Errada Anula 1 Certa)
+								</button>
+								{#if graded && cebraspeScore.wrong > 0}
+									<button
+										type="button"
+										disabled={savingMistakes}
+										onclick={sendMistakesToNotebook}
+										class="inline-flex items-center gap-1.5 rounded-lg border border-navy-300 bg-navy-50 px-3 py-2 text-xs font-bold text-navy-800 hover:bg-navy-100 disabled:opacity-50 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300"
+									>
+										<BookOpen class="h-3.5 w-3.5" />
+										{savingMistakes ? 'Enviando...' : `Enviar ${cebraspeScore.wrong} erro(s) p/ Caderno`}
+									</button>
+								{/if}
+							</div>
 
 							{#if graded}
 								<div class="tabular-nums rounded-lg bg-navy-800 px-3.5 py-2 font-mono text-xs font-bold text-white dark:bg-amber-500 dark:text-navy-950">
@@ -313,6 +373,11 @@
 								</div>
 							{/if}
 						</div>
+						{#if mistakesNotice}
+							<div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+								{mistakesNotice}
+							</div>
+						{/if}
 						{#if drillSource}
 							<div class="text-[10px] text-slate-400">
 								Fonte: StudyCoachAgent Durable Object ({drillSource})

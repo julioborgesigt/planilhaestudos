@@ -29,6 +29,7 @@
 
 	let searchOpen = $state(false);
 	let isDark = $state(false);
+	let mobileMenuOpen = $state(false);
 
 	const navItems = [
 		{ href: '/', label: 'Dashboard', icon: BarChart3 },
@@ -229,15 +230,16 @@
 		</main>
 	</div>
 
-	<!-- Navegação Inferior Mobile -->
+	<!-- Navegação Inferior Mobile com acesso completo -->
 	<nav
 		class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white/95 py-1.5 text-[10px] font-semibold backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-900/95"
 	>
-		{#each [navItems[0], navItems[1], navItems[2], navItems[5], navItems[6]] as mItem (mItem.href)}
+		{#each [navItems[0], navItems[1], navItems[2], navItems[5]] as mItem (mItem.href)}
 			{@const active = isActiveRoute(mItem.href, page.url.pathname)}
 			{@const Icon = mItem.icon}
 			<a
 				href={mItem.href}
+				onclick={() => (mobileMenuOpen = false)}
 				class="flex flex-col items-center gap-0.5 py-1 {active
 					? 'text-navy-800 dark:text-amber-400'
 					: 'text-slate-500 dark:text-slate-400'}"
@@ -246,7 +248,60 @@
 				<span class="truncate">{mItem.label.split(' ')[0]}</span>
 			</a>
 		{/each}
+		<button
+			type="button"
+			onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
+			class="flex flex-col items-center gap-0.5 py-1 {mobileMenuOpen
+				? 'text-navy-800 dark:text-amber-400'
+				: 'text-slate-500 dark:text-slate-400'}"
+		>
+			<Settings2 class="h-4 w-4" />
+			<span>Mais</span>
+		</button>
 	</nav>
+
+	{#if mobileMenuOpen}
+		<div class="fixed inset-0 z-40 flex items-end bg-slate-950/50 lg:hidden">
+			<div class="w-full rounded-t-2xl border-t border-slate-200 bg-white p-4 pb-20 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+				<div class="mb-3 flex items-center justify-between">
+					<span class="text-xs font-extrabold tracking-wide text-navy-800 uppercase dark:text-amber-400">
+						Todas as Telas
+					</span>
+					<button
+						type="button"
+						onclick={() => (mobileMenuOpen = false)}
+						class="rounded-md px-2 py-1 text-xs font-semibold text-slate-500"
+					>
+						Fechar
+					</button>
+				</div>
+				<div class="grid grid-cols-2 gap-2">
+					{#each [navItems[3], navItems[4], navItems[6], navItems[7]] as extraItem (extraItem.href)}
+						{@const Icon = extraItem.icon}
+						<a
+							href={extraItem.href}
+							onclick={() => (mobileMenuOpen = false)}
+							class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+						>
+							<Icon class="h-4 w-4 text-navy-700 dark:text-amber-400" />
+							{extraItem.label}
+						</a>
+					{/each}
+				</div>
+				<div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
+					<span class="truncate text-xs text-slate-500">{data.user.name}</span>
+					<button
+						type="button"
+						onclick={handleLogout}
+						class="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+					>
+						<LogOut class="h-3.5 w-3.5" />
+						Sair
+					</button>
+				</div>
+			</div>
+		</div>
+	{/if}
 </div>
 
 <GlobalSearchModal

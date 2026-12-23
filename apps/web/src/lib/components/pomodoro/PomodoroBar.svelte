@@ -7,6 +7,8 @@
 		RotateCcw,
 		SkipForward,
 		Timer,
+		Volume2,
+		VolumeX,
 		Wifi,
 		WifiOff
 	} from '@lucide/svelte';
@@ -19,6 +21,37 @@
 	}
 
 	let { planId, onCompleted }: Props = $props();
+	let soundEnabled = $state(true);
+	let lastPhase = $state('');
+
+	function playChime() {
+		if (!soundEnabled || typeof window === 'undefined') return;
+		try {
+			const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+			const ctx = new AudioCtx();
+			const osc = ctx.createOscillator();
+			const gain = ctx.createGain();
+			osc.type = 'sine';
+			osc.frequency.setValueAtTime(660, ctx.currentTime);
+			osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
+			gain.gain.setValueAtTime(0.08, ctx.currentTime);
+			gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+			osc.connect(gain);
+			gain.connect(ctx.destination);
+			osc.start();
+			osc.stop(ctx.currentTime + 0.6);
+		} catch {
+			// Ignora se autoplay estiver bloqueado
+		}
+	}
+
+	$effect(() => {
+		const p = pomodoroStore.phase;
+		if (lastPhase && lastPhase !== p && (p === 'break_running' || p === 'completed')) {
+			playChime();
+		}
+		lastPhase = p;
+	});
 
 	$effect(() => {
 		if (planId) {
@@ -148,6 +181,20 @@
 					<RotateCcw class="h-3.5 w-3.5" />
 				</button>
 			{/if}
+
+			<button
+				type="button"
+				onclick={() => (soundEnabled = !soundEnabled)}
+				class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+				title={soundEnabled ? 'Silenciar alerta sonoro do Pomodoro' : 'Ativar alerta sonoro do Pomodoro'}
+				aria-label={soundEnabled ? 'Silenciar som' : 'Ativar som'}
+			>
+				{#if soundEnabled}
+					<Volume2 class="h-3.5 w-3.5" />
+				{:else}
+					<VolumeX class="h-3.5 w-3.5 text-slate-400" />
+				{/if}
+			</button>
 
 			<div
 				class="hidden items-center gap-1.5 border-l border-slate-200 pl-2.5 text-[11px] sm:flex dark:border-slate-800"

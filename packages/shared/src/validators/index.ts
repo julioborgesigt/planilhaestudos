@@ -162,3 +162,42 @@ export const CreatePlanFromTemplateSchema = v.object({
 	timezone: v.optional(v.string(), 'America/Recife'),
 	includeExampleSessions: v.optional(v.boolean(), false)
 });
+
+export const DeleteStudyBlockSchema = v.object({
+	blockId: v.pipe(v.string(), v.minLength(1))
+});
+
+export const DeleteNotebookEntrySchema = v.object({
+	entryId: v.pipe(v.string(), v.minLength(1))
+});
+
+export const DeleteNotebookAttachmentSchema = v.object({
+	attachmentId: v.pipe(v.string(), v.minLength(1))
+});
+
+export const UpdatePlanSettingsSchema = v.object({
+	planId: v.pipe(v.string(), v.minLength(1)),
+	pomodoroStudyMin: v.pipe(v.number(), v.integer(), v.minValue(15), v.maxValue(120)),
+	pomodoroBreakMin: v.pipe(v.number(), v.integer(), v.minValue(5), v.maxValue(60)),
+	reviewThreshold: v.pipe(v.number(), v.minValue(0.3), v.maxValue(0.95)),
+	timezone: v.pipe(v.string(), v.minLength(3), v.maxLength(64))
+});
+
+export const UpdateCycleSlotSchema = v.object({
+	slotId: v.pipe(v.string(), v.minLength(1)),
+	durationMinutes: v.pipe(v.number(), v.integer(), v.minValue(15), v.maxValue(360)),
+	suggestedFocus: v.pipe(v.string(), v.minLength(2), v.maxLength(200))
+});
+
+export const ResetCycleCursorSchema = v.object({
+	cycleId: v.pipe(v.string(), v.minLength(1)),
+	currentSlotOrder: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(50))
+});
+
+export const AppendDrillMistakesSchema = v.object({
+	planId: v.pipe(v.string(), v.minLength(1)),
+	disciplineSlug: v.pipe(v.string(), v.minLength(1)),
+	topicLabel: v.pipe(v.string(), v.minLength(2), v.maxLength(300)),
+	notesText: v.pipe(v.string(), v.minLength(2), v.maxLength(10000))
+});
+

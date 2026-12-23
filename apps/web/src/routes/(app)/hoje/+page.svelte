@@ -9,6 +9,7 @@
 		Play,
 		Plus,
 		Sparkles,
+		Trash2,
 		Wand2
 	} from '@lucide/svelte';
 	import {
@@ -30,6 +31,7 @@
 	import {
 		autoAllocateDayCommand,
 		createExtraBlockCommand,
+		deleteExtraBlockCommand,
 		updateStudyBlockCommand
 	} from '$lib/remote/blocks.remote';
 
@@ -39,6 +41,10 @@
 	let savingBlockId = $state<string | null>(null);
 	let savedBlockId = $state<string | null>(null);
 	let feedbackError = $state('');
+
+	// Estado reativo por bloco para cascata imediata (Ciclo → Disciplina → Tópico)
+	let draftCycles = $state<Record<string, CycleSelection | ''>>({});
+	let draftDisciplines = $state<Record<string, string>>({});
 
 	// Estado do modal "+ Bloco Extra"
 	let extraOpen = $state(false);
@@ -52,6 +58,28 @@
 
 	const cycleOptions: CycleSelection[] = ['nucleo_duro', 'complementares', 'simulado'];
 	const studyTypeOptions = Object.keys(STUDY_TYPE_LABELS) as StudyTypeCode[];
+
+	function currentCycle(block: (typeof data.blocks)[number]): CycleSelection | null {
+		const v = draftCycles[block.id];
+		if (v === '') return null;
+		if (v) return v;
+		return block.cycleKind ?? null;
+	}
+
+	function currentDisciplineId(block: (typeof data.blocks)[number]): string | null {
+		const v = draftDisciplines[block.id];
+		if (v !== undefined) return v || null;
+		return block.disciplineId ?? null;
+	}
+
+	async function handleDeleteExtraBlock(blockId: string) {
+		try {
+			await deleteExtraBlockCommand({ blockId });
+			await invalidateAll();
+		} catch (e) {
+			feedbackError = e instanceof Error ? e.message : 'Erro ao excluir bloco extra.';
+		}
+	}
 
 	function disciplinesForCycle(cycle: CycleSelection | null) {
 		if (!cycle) return [];
@@ -339,18 +367,34 @@
 								Caderno {block.notebookEntry ? '✓' : ''}
 							</button>
 						{/if}
+						{#if block.isExtraBlock}
+							<button
+								type="button"
+								onclick={() => handleDeleteExtraBlock(block.id)}
+								class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300"
+								title="Excluir bloco extra"
+							>
+								<Trash2 class="h-3.5 w-3.5" />
+							</button>
+						{/if}
 					</div>
 				</div>
 
 				<!-- Grid de Campos em Cascata (Colunas E..L do Registro de Sessões) -->
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
 					<div class="lg:col-span-2">
-						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase">
+						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="cycle-{block.id}">
 							1. Ciclo (Col E)
 						</label>
 						<select
+							id="cycle-{block.id}"
 							name="cycleKind"
-							value={block.cycleKind ?? ''}
+							value={currentCycle(block) ?? ''}
+							onchange={(e) => {
+								const nextCycle = (e.currentTarget as HTMLSelectElement).value as CycleSelection | '';
+								draftCycles[block.id] = nextCycle;
+								if (!nextCycle) draftDisciplines[block.id] = '';
+							}}
 							class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
 						>
 							<option value="">— Selecionar —</option>
@@ -361,29 +405,36 @@
 					</div>
 
 					<div class="lg:col-span-3">
-						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase">
+						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="disc-{block.id}">
 							2. Disciplina (Col F)
 						</label>
 						<select
+							id="disc-{block.id}"
 							name="disciplineId"
-							value={block.disciplineId ?? ''}
-							class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
+							value={currentDisciplineId(block) ?? ''}
+							disabled={!currentCycle(block)}
+							onchange={(e) => {
+								draftDisciplines[block.id] = (e.currentTarget as HTMLSelectElement).value;
+							}}
+							class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800"
 						>
 							<option value="">— Selecionar Disciplina —</option>
-							{#each disciplinesForCycle(block.cycleKind ?? 'simulado') as dOpt (dOpt.id)}
+							{#each disciplinesForCycle(currentCycle(block)) as dOpt (dOpt.id)}
 								<option value={dOpt.id}>{dOpt.name}</option>
 							{/each}
 						</select>
 					</div>
 
 					<div class="lg:col-span-2">
-						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase">
+						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="type-{block.id}">
 							3. Tipo (Col G)
 						</label>
 						<select
+							id="type-{block.id}"
 							name="studyType"
 							value={block.studyType ?? ''}
-							class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium dark:border-slate-700 dark:bg-slate-800"
+							disabled={!currentCycle(block)}
+							class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800"
 						>
 							<option value="">— Tipo —</option>
 							{#each studyTypeOptions as stOpt (stOpt)}
@@ -393,10 +444,11 @@
 					</div>
 
 					<div class="lg:col-span-1">
-						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase">
+						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="min-{block.id}">
 							Min. Líq.
 						</label>
 						<input
+							id="min-{block.id}"
 							type="number"
 							name="minutesStudied"
 							min="0"
@@ -408,10 +460,11 @@
 					</div>
 
 					<div class="lg:col-span-1">
-						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase">
+						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="q-{block.id}">
 							Questões
 						</label>
 						<input
+							id="q-{block.id}"
 							type="number"
 							name="questionsResolved"
 							min="0"
@@ -423,10 +476,11 @@
 					</div>
 
 					<div class="lg:col-span-1">
-						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase">
+						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="c-{block.id}">
 							Acertos
 						</label>
 						<input
+							id="c-{block.id}"
 							type="number"
 							name="questionsCorrect"
 							min="0"
@@ -453,10 +507,11 @@
 					</div>
 
 					<div class="sm:col-span-2 lg:col-span-12">
-						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase">
+						<label class="mb-1 block text-[11px] font-bold text-slate-500 uppercase" for="topic-{block.id}">
 							Assunto / Tópico Estudado (Col L — selecione do Edital ou digite livremente)
 						</label>
 						<input
+							id="topic-{block.id}"
 							type="text"
 							name="topicInput"
 							list="topics-list-{block.id}"
@@ -465,7 +520,7 @@
 							class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:bg-white dark:border-slate-700 dark:bg-slate-800/80"
 						/>
 						<datalist id="topics-list-{block.id}">
-							{#each topicsForDiscipline(block.disciplineId) as tp (tp.id)}
+							{#each topicsForDiscipline(currentDisciplineId(block)) as tp (tp.id)}
 								<option value={tp.label}></option>
 							{/each}
 						</datalist>

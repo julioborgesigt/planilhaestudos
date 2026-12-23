@@ -18,11 +18,15 @@ import {
 	recommendNextCycleSlot
 } from '@planilhaestudos/shared/domain';
 import type {
+	AppendDrillMistakesSchema,
 	CompleteRevisionItemSchema,
 	CreateExtraBlockSchema,
 	CreatePlanFromTemplateSchema,
+	ResetCycleCursorSchema,
 	ToggleEditalTopicSchema,
+	UpdateCycleSlotSchema,
 	UpdateDisciplineWeightSchema,
+	UpdatePlanSettingsSchema,
 	UpdateStudyBlockInput,
 	UpdateStudyDaySchema,
 	UpsertNotebookEntryInput
@@ -124,6 +128,22 @@ export async function getDashboardData(
 	plan: typeof schema.studyPlans.$inferSelect;
 	analytics: DashboardSummary;
 	pendingRevisionsCount: number;
+	editalCoverage: {
+		total: number;
+		theory: number;
+		leiSeca: number;
+		juris: number;
+		questions: number;
+		anyCompleted: number;
+		overallRatio: number;
+	};
+	paceStats: {
+		daysRemaining: number;
+		currentStreakDays: number;
+		activeDaysCount: number;
+		avgDailyNetHoursLast7: number;
+		projectedFinalNetHours: number;
+	};
 	clock: ReturnType<typeof getLocalClock>;
 }> {
 	const snapshot = await getPlanRawSnapshot(db, userId, planId);
@@ -139,20 +159,94 @@ export async function getDashboardData(
 		warningBand: snapshot.plan.warnAccuracyBand
 	});
 
-	const pendingRevisions = await db
-		.select({ id: schema.revisionItems.id })
-		.from(schema.revisionItems)
-		.where(
-			and(
-				eq(schema.revisionItems.planId, planId),
-				eq(schema.revisionItems.status, 'pending')
-			)
-		);
+	const [pendingRevisions, allTopics] = await Promise.all([
+		db
+			.select({ id: schema.revisionItems.id })
+			.from(schema.revisionItems)
+			.where(
+				and(
+					eq(schema.revisionItems.planId, planId),
+					eq(schema.revisionItems.status, 'pending')
+				)
+			),
+		db
+			.select({
+				theoryCompleted: schema.editalTopics.theoryCompleted,
+				leiSecaCompleted: schema.editalTopics.leiSecaCompleted,
+				jurisCompleted: schema.editalTopics.jurisCompleted,
+				questionsCompleted: schema.editalTopics.questionsCompleted
+			})
+			.from(schema.editalTopics)
+			.where(eq(schema.editalTopics.planId, planId))
+	]);
+
+	let theory = 0;
+	let leiSeca = 0;
+	let juris = 0;
+	let questions = 0;
+	let anyCompleted = 0;
+	for (const t of allTopics) {
+		if (t.theoryCompleted) theory += 1;
+		if (t.leiSecaCompleted) leiSeca += 1;
+		if (t.jurisCompleted) juris += 1;
+		if (t.questionsCompleted) questions += 1;
+		if (t.theoryCompleted || t.leiSecaCompleted || t.jurisCompleted || t.questionsCompleted) {
+			anyCompleted += 1;
+		}
+	}
+	const totalTopics = allTopics.length;
+	const overallRatio =
+		totalTopics > 0 ? (theory + leiSeca + juris + questions) / (totalTopics * 4) : 0;
+
+	// Contagem regressiva, ofensiva (streak) e projeção de ritmo até o fim do plano
+	const remainingDays = analytics.dailyRows.filter((d) => d.date >= clock.todayIso);
+	const daysRemaining = remainingDays.length;
+	const activeDays = analytics.dailyRows.filter((d) => d.realizedNetHours > 0);
+	const activeDaysCount = activeDays.length;
+
+	// Ofensiva: sequência de dias com estudo terminado hoje (ou ontem)
+	const pastOrToday = analytics.dailyRows.filter((d) => d.date <= clock.todayIso).reverse();
+	let currentStreakDays = 0;
+	for (let i = 0; i < pastOrToday.length; i++) {
+		const row = pastOrToday[i];
+		if (row.realizedNetHours > 0) {
+			currentStreakDays += 1;
+		} else if (i === 0 && row.date === clock.todayIso) {
+			// Hoje ainda está em andamento, continua contando a partir de ontem
+			continue;
+		} else {
+			break;
+		}
+	}
+
+	const last7Active = activeDays.slice(-7);
+	const avgDailyNetHoursLast7 =
+		last7Active.length > 0
+			? last7Active.reduce((s, d) => s + d.realizedNetHours, 0) / last7Active.length
+			: 0;
+	const projectedFinalNetHours =
+		analytics.studiedNetHours + avgDailyNetHoursLast7 * daysRemaining;
 
 	return {
 		plan: snapshot.plan,
 		analytics,
 		pendingRevisionsCount: pendingRevisions.length,
+		editalCoverage: {
+			total: totalTopics,
+			theory,
+			leiSeca,
+			juris,
+			questions,
+			anyCompleted,
+			overallRatio
+		},
+		paceStats: {
+			daysRemaining,
+			currentStreakDays,
+			activeDaysCount,
+			avgDailyNetHoursLast7,
+			projectedFinalNetHours
+		},
 		clock
 	};
 }
@@ -596,14 +690,19 @@ export async function autoAllocateDayWithCycles(
 ) {
 	await assertPlanOwnership(db, userId, planId);
 
-	const [disciplines, cycles, allBlocks] = await Promise.all([
+	const [disciplines, cycles, allBlocks, editalTopics] = await Promise.all([
 		db.select().from(schema.planDisciplines).where(eq(schema.planDisciplines.planId, planId)),
 		db.select().from(schema.planCycles).where(eq(schema.planCycles.planId, planId)),
 		db
 			.select()
 			.from(schema.studyBlocks)
 			.where(eq(schema.studyBlocks.planId, planId))
-			.orderBy(asc(schema.studyBlocks.date), asc(schema.studyBlocks.sortOrder))
+			.orderBy(asc(schema.studyBlocks.date), asc(schema.studyBlocks.sortOrder)),
+		db
+			.select()
+			.from(schema.editalTopics)
+			.where(eq(schema.editalTopics.planId, planId))
+			.orderBy(asc(schema.editalTopics.sortOrder))
 	]);
 
 	const cycleA = cycles.find((c) => c.code === 'A');
@@ -619,6 +718,23 @@ export async function autoAllocateDayWithCycles(
 		.orderBy(asc(schema.planCycleSlots.slotOrder));
 
 	const discMap = new Map(disciplines.map((d) => [d.id, d]));
+	const studiedTopicIds = new Set(
+		allBlocks.map((b) => b.editalTopicId).filter((id): id is string => Boolean(id))
+	);
+	const pickNextTopicId = (disciplineId: string): string | null => {
+		const candidate = editalTopics.find(
+			(t) =>
+				t.disciplineId === disciplineId &&
+				!studiedTopicIds.has(t.id) &&
+				!t.theoryCompleted &&
+				!t.questionsCompleted
+		);
+		if (candidate) {
+			studiedTopicIds.add(candidate.id);
+			return candidate.id;
+		}
+		return null;
+	};
 
 	const toCandidate = (s: typeof schema.planCycleSlots.$inferSelect): CycleSlotCandidate => ({
 		id: s.id,
@@ -663,12 +779,16 @@ export async function autoAllocateDayWithCycles(
 		});
 		if (!rec) continue;
 
+		const suggestedTopicId =
+			!block.editalTopicId && !block.topicFreeText ? pickNextTopicId(rec.disciplineId) : block.editalTopicId;
+
 		await db
 			.update(schema.studyBlocks)
 			.set({
 				cycleKind: rec.cycleKind,
 				disciplineId: rec.disciplineId,
 				studyType: rec.studyType,
+				editalTopicId: suggestedTopicId,
 				updatedAt: now
 			})
 			.where(eq(schema.studyBlocks.id, block.id));
@@ -1326,3 +1446,257 @@ export async function createNewPlanFromPcpeTemplate(
 		setAsActiveForUser: true
 	});
 }
+
+export async function deleteExtraStudyBlock(
+	db: AppDatabase,
+	userId: string,
+	blockId: string
+) {
+	const [block] = await db
+		.select()
+		.from(schema.studyBlocks)
+		.where(eq(schema.studyBlocks.id, blockId))
+		.limit(1);
+
+	if (!block) throw new Error('Bloco não encontrado.');
+	await assertPlanOwnership(db, userId, block.planId);
+	if (!block.isExtraBlock) {
+		throw new Error('Apenas blocos extras podem ser excluídos. Limpe os campos de um bloco padrão.');
+	}
+
+	await db.delete(schema.studyBlocks).where(eq(schema.studyBlocks.id, blockId));
+	await invalidatePlanCaches(block.planId);
+	return { deleted: true, planId: block.planId };
+}
+
+export async function deleteNotebookEntry(
+	db: AppDatabase,
+	userId: string,
+	entryId: string
+) {
+	const [entry] = await db
+		.select()
+		.from(schema.notebookEntries)
+		.where(eq(schema.notebookEntries.id, entryId))
+		.limit(1);
+
+	if (!entry) throw new Error('Anotação não encontrada.');
+	await assertPlanOwnership(db, userId, entry.planId);
+
+	const attachments = await db
+		.select({ id: schema.notebookAttachments.id, r2Key: schema.notebookAttachments.r2Key })
+		.from(schema.notebookAttachments)
+		.where(eq(schema.notebookAttachments.notebookEntryId, entryId));
+
+	await db.delete(schema.notebookAttachments).where(eq(schema.notebookAttachments.notebookEntryId, entryId));
+	await db.delete(schema.notebookEntries).where(eq(schema.notebookEntries.id, entryId));
+
+	return {
+		deleted: true,
+		entryId,
+		planId: entry.planId,
+		r2Keys: attachments.map((a) => a.r2Key)
+	};
+}
+
+export async function deleteNotebookAttachment(
+	db: AppDatabase,
+	userId: string,
+	attachmentId: string
+) {
+	const [att] = await db
+		.select()
+		.from(schema.notebookAttachments)
+		.where(eq(schema.notebookAttachments.id, attachmentId))
+		.limit(1);
+
+	if (!att) throw new Error('Anexo não encontrado.');
+
+	const [entry] = await db
+		.select({ planId: schema.notebookEntries.planId })
+		.from(schema.notebookEntries)
+		.where(eq(schema.notebookEntries.id, att.notebookEntryId))
+		.limit(1);
+
+	if (!entry) throw new Error('Caderno do anexo não encontrado.');
+	await assertPlanOwnership(db, userId, entry.planId);
+
+	await db.delete(schema.notebookAttachments).where(eq(schema.notebookAttachments.id, attachmentId));
+	return { deleted: true, r2Key: att.r2Key };
+}
+
+export async function updatePlanSettings(
+	db: AppDatabase,
+	userId: string,
+	input: v.InferOutput<typeof UpdatePlanSettingsSchema>
+) {
+	await assertPlanOwnership(db, userId, input.planId);
+	const now = new Date();
+
+	await db
+		.update(schema.studyPlans)
+		.set({
+			pomodoroStudyMin: input.pomodoroStudyMin,
+			pomodoroBreakMin: input.pomodoroBreakMin,
+			reviewThreshold: input.reviewThreshold,
+			timezone: input.timezone,
+			updatedAt: now
+		})
+		.where(eq(schema.studyPlans.id, input.planId));
+
+	// Recalcula netTargetMinutes de todos os dias do plano para manter 100% de consistência matemática
+	const days = await db
+		.select()
+		.from(schema.studyDays)
+		.where(eq(schema.studyDays.planId, input.planId));
+
+	const statements = days.map((d) =>
+		db
+			.update(schema.studyDays)
+			.set({
+				netTargetMinutes: computeNetTargetMinutes(
+					d.grossTargetMinutes,
+					input.pomodoroStudyMin,
+					input.pomodoroBreakMin
+				),
+				updatedAt: now
+			})
+			.where(eq(schema.studyDays.id, d.id))
+	);
+
+	// Executa em lotes para respeitar limites do D1
+	for (let i = 0; i < statements.length; i += 25) {
+		const slice = statements.slice(i, i + 25);
+		if (slice.length > 0) {
+			await db.batch(slice as [typeof slice[0], ...typeof slice]);
+		}
+	}
+
+	await invalidatePlanCaches(input.planId);
+	return { ok: true };
+}
+
+export async function updateCycleSlot(
+	db: AppDatabase,
+	userId: string,
+	input: v.InferOutput<typeof UpdateCycleSlotSchema>
+) {
+	const [slot] = await db
+		.select()
+		.from(schema.planCycleSlots)
+		.where(eq(schema.planCycleSlots.id, input.slotId))
+		.limit(1);
+
+	if (!slot) throw new Error('Slot do ciclo não encontrado.');
+
+	const [cycle] = await db
+		.select()
+		.from(schema.planCycles)
+		.where(eq(schema.planCycles.id, slot.cycleId))
+		.limit(1);
+
+	if (!cycle) throw new Error('Ciclo não encontrado.');
+	await assertPlanOwnership(db, userId, cycle.planId);
+
+	await db
+		.update(schema.planCycleSlots)
+		.set({
+			durationMinutes: input.durationMinutes,
+			suggestedFocus: input.suggestedFocus
+		})
+		.where(eq(schema.planCycleSlots.id, slot.id));
+
+	await invalidatePlanCaches(cycle.planId);
+	return { ok: true, slotId: slot.id };
+}
+
+export async function resetCycleCursor(
+	db: AppDatabase,
+	userId: string,
+	input: v.InferOutput<typeof ResetCycleCursorSchema>
+) {
+	const [cycle] = await db
+		.select()
+		.from(schema.planCycles)
+		.where(eq(schema.planCycles.id, input.cycleId))
+		.limit(1);
+
+	if (!cycle) throw new Error('Ciclo não encontrado.');
+	await assertPlanOwnership(db, userId, cycle.planId);
+
+	await db
+		.update(schema.planCycles)
+		.set({
+			currentSlotOrder: input.currentSlotOrder,
+			updatedAt: new Date()
+		})
+		.where(eq(schema.planCycles.id, cycle.id));
+
+	await invalidatePlanCaches(cycle.planId);
+	return { ok: true, cycleId: cycle.id, currentSlotOrder: input.currentSlotOrder };
+}
+
+export async function appendDrillMistakesToNotebook(
+	db: AppDatabase,
+	userId: string,
+	input: v.InferOutput<typeof AppendDrillMistakesSchema>
+) {
+	const plan = await assertPlanOwnership(db, userId, input.planId);
+	const clock = getLocalClock(new Date(), plan.timezone);
+
+	const [disc] = await db
+		.select()
+		.from(schema.planDisciplines)
+		.where(
+			and(
+				eq(schema.planDisciplines.planId, input.planId),
+				eq(schema.planDisciplines.slug, input.disciplineSlug)
+			)
+		)
+		.limit(1);
+
+	if (!disc) throw new Error('Disciplina não encontrada.');
+
+	const existing = await db
+		.select()
+		.from(schema.notebookEntries)
+		.where(
+			and(
+				eq(schema.notebookEntries.planId, input.planId),
+				eq(schema.notebookEntries.disciplineId, disc.id),
+				eq(schema.notebookEntries.topicText, input.topicLabel)
+			)
+		)
+		.limit(1);
+
+	if (existing[0]) {
+		const merged = existing[0].doubtsAttention
+			? `${existing[0].doubtsAttention}\n\n${input.notesText}`
+			: input.notesText;
+		await db
+			.update(schema.notebookEntries)
+			.set({
+				doubtsAttention: merged.slice(0, 10000),
+				reviewStatus: 'em_revisao',
+				updatedAt: new Date()
+			})
+			.where(eq(schema.notebookEntries.id, existing[0].id));
+		return { entryId: existing[0].id, planId: input.planId, disciplineSlug: disc.slug, created: false };
+	}
+
+	const newId = ulid();
+	await db.insert(schema.notebookEntries).values({
+		id: newId,
+		planId: input.planId,
+		disciplineId: disc.id,
+		studyDate: clock.todayIso,
+		topicText: input.topicLabel,
+		studyType: 'revisao',
+		doubtsAttention: input.notesText.slice(0, 10000),
+		reviewStatus: 'em_revisao',
+		sourceChannel: 'web'
+	});
+
+	return { entryId: newId, planId: input.planId, disciplineSlug: disc.slug, created: true };
+}
+
