@@ -91,21 +91,22 @@ else
   cf d1 migrations apply "$DB_ID" --dir "$ROOT/packages/shared/drizzle"
 fi
 
-log "8/8 Deploy do Worker $WEB_WORKER (SvelteKit 3 + assets estáticos)"
-( cd apps/web && run "$CF_BIN" deploy --prebuilt )
-
+log "8/8 Deploy do Worker $WEB_WORKER (SvelteKit 3 + assets estáticos + secrets)"
+SECRETS_ARGS=()
 if [ "${SKIP_SECRETS:-0}" != "1" ]; then
-  log "Secrets do $WEB_WORKER"
   AUTH_SECRET="${BETTER_AUTH_SECRET:-$(openssl rand -base64 32)}"
   TS_SECRET="${TURNSTILE_SECRET_KEY:-}"
   if [ -z "$TS_SECRET" ] && [ "$DRY_RUN" != "1" ] && [ -t 0 ]; then
     read -r -s -p "TURNSTILE_SECRET_KEY (Enter = chave de TESTE): " TS_SECRET; echo
   fi
   TS_SECRET="${TS_SECRET:-1x0000000000000000000000000000000AA}"
-  run cf workers secrets update --worker "$WEB_WORKER" --name BETTER_AUTH_SECRET   --type secret_text --text "$AUTH_SECRET"
-  run cf workers secrets update --worker "$WEB_WORKER" --name TURNSTILE_SECRET_KEY --type secret_text --text "$TS_SECRET"
+  SECRETS_FILE="$(mktemp)"; chmod 600 "$SECRETS_FILE"
+  trap 'rm -f "$SECRETS_FILE"' EXIT
+  printf 'BETTER_AUTH_SECRET=%s\nTURNSTILE_SECRET_KEY=%s\n' "$AUTH_SECRET" "$TS_SECRET" > "$SECRETS_FILE"
+  SECRETS_ARGS=(--secrets-file "$SECRETS_FILE")
   warn "Em re-deploys use SKIP_SECRETS=1 — trocar BETTER_AUTH_SECRET desloga todos os usuários."
 fi
+( cd apps/web && run "$CF_BIN" deploy --prebuilt "${SECRETS_ARGS[@]}" )
 
 log "Concluído ✔  ($ENV_NAME)"
 echo "Abra a URL *.workers.dev do $WEB_WORKER e use 'Entrar na Estação Demo'."
