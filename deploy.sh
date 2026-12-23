@@ -30,7 +30,9 @@ VEC_DIMS=1024   # @cf/baai/bge-m3 => 1024 dimensões (CONFIRME se trocar o model
 log()  { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m[aviso]\033[0m %s\n' "$*"; }
 run()  { if [ "$DRY_RUN" = "1" ]; then echo "[dry-run] $*"; else "$@"; fi; }
-cf()   { npx --no-install cf "$@"; }
+ROOT="$PWD"
+CF_BIN="$ROOT/apps/web/node_modules/.bin/cf"
+cf()   { "$CF_BIN" "$@"; }
 # Cria recurso; tolera "já existe" para ser idempotente.
 ensure() {
   local label="$1"; shift
@@ -76,21 +78,21 @@ log "5/8 Build (cf build: platform + web)"
 run pnpm build
 
 log "6/8 Deploy do Worker pcpe-platform${SUFFIX} (DOs, Workflows, Queues, Crons, Email)"
-( cd workers/platform && run npx --no-install cf deploy --prebuilt )
+( cd workers/platform && run "$CF_BIN" deploy --prebuilt )
 
 log "7/8 Migrations D1 (Drizzle)"
 if [ "$DRY_RUN" = "1" ]; then
-  echo "[dry-run] cf d1 migrations apply <id de $DB_NAME> --dir packages/shared/drizzle"
+  echo "[dry-run] cf d1 migrations apply <id de $DB_NAME> --dir "$ROOT/packages/shared/drizzle""
 else
   DB_ID=$(cf d1 list 2>/dev/null | jq -r --arg n "$DB_NAME" \
     '(if type=="array" then . else (.result // .databases // []) end) | .[] | select(.name==$n) | (.uuid // .id)' | head -n1)
   [ -n "$DB_ID" ] && [ "$DB_ID" != "null" ] || { echo "Não achei o ID do D1 $DB_NAME"; exit 1; }
   echo "  D1 id: $DB_ID"
-  cf d1 migrations apply "$DB_ID" --dir packages/shared/drizzle
+  cf d1 migrations apply "$DB_ID" --dir "$ROOT/packages/shared/drizzle"
 fi
 
 log "8/8 Deploy do Worker $WEB_WORKER (SvelteKit 3 + assets estáticos)"
-( cd apps/web && run npx --no-install cf deploy --prebuilt )
+( cd apps/web && run "$CF_BIN" deploy --prebuilt )
 
 if [ "${SKIP_SECRETS:-0}" != "1" ]; then
   log "Secrets do $WEB_WORKER"
