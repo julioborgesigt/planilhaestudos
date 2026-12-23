@@ -1,3 +1,4 @@
+declare const process: { env: Record<string, string | undefined> };
 import { bindings, defineConfig, defineWorker, exports, triggers } from 'cf/config';
 import type { PlatformQueueMessage } from '@planilhaestudos/shared/types';
 import * as entrypoint from './src/index.ts' with { type: 'cf-worker' };
@@ -20,7 +21,7 @@ export const createPlatformWorker = (mode: string) => {
 		triggers: [
 			triggers.scheduled({ schedule: '*/15 * * * *' }),
 			triggers.scheduled({ schedule: '0 3 * * *' }),
-			triggers.scheduled({ schedule: '0 23 * * 0' }),
+			triggers.scheduled({ schedule: '0 23 * * SUN' }),
 			triggers.queue({
 				name: `pcpe-jobs${suffix}`,
 				maxBatchSize: 10,
@@ -28,7 +29,8 @@ export const createPlatformWorker = (mode: string) => {
 				maxRetries: 3,
 				deadLetterQueue: `pcpe-jobs-dlq${suffix}`
 			}),
-			triggers.email({ addresses: ['*@estudos-pcpe.app'] })
+			// E-mail inbound só é ligado se EMAIL_DOMAIN (domínio com Email Routing ativo na conta) estiver definido.
+			...(process.env.EMAIL_DOMAIN ? [triggers.email({ addresses: [`*@${process.env.EMAIL_DOMAIN}`] })] : [])
 		],
 		env: {
 			APP_ENV: bindings.text(mode),

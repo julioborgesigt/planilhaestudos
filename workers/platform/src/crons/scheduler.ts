@@ -92,7 +92,7 @@ export async function handleScheduled(controller: ScheduledController, env: Env)
 		return;
 	}
 
-	if (controller.cron === '0 23 * * 0') {
+	if (controller.cron === '0 23 * * SUN') {
 		const alertUsers = await db
 			.select()
 			.from(schema.user)
